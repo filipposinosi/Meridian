@@ -6,7 +6,7 @@
   <br />
   <br />
 
-### First beta coming 10 October.
+### First beta coming 18 October.
 
 ### Due to unforeseen personal commitments, Meridian's release has been postponed. Apologies for the inconvenience.
 
