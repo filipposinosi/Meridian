@@ -6,8 +6,12 @@
   <br />
   <br />
 
-### First beta coming 18 October.
+### First beta coming 7 November.
 
 ### Due to unforeseen personal commitments, Meridian's release has been postponed. Apologies for the inconvenience.
+
+I sincerely apologise to everyone interested in Meridian: the initial release was expected a month ago, but the code is not yet ready. Heavy clinical commitments and personal circumstances have recently limited the time I can devote to thorough testing and to ensuring a smooth first experience for all of you. Thank you for your patience, please stay tuned.
+
+– Filippo
 
 </div>
