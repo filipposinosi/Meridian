@@ -1,0 +1,84 @@
+.notifications-container {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 90vw;
+  width: auto;
+}
+
+.notification {
+  pointer-events: auto;
+  background: var(--bg-panel);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-main);
+  min-width: min(300px, 90vw);
+  max-width: min(500px, 95vw);
+  transform-origin: bottom center;
+}
+
+.notification-success { background: linear-gradient(var(--success-soft), var(--success-soft)), var(--bg-panel); border-color: var(--success); }
+.notification-error   { background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--bg-panel);  border-color: var(--danger);  }
+.notification-warning { background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--bg-panel);    border-color: var(--warn);    }
+.notification-info    { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg-panel);  border-color: var(--info);    }
+
+.notification-content {
+  display: flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+}
+
+.notification-icon {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.notification-message {
+  flex: 1;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--text-main);
+  min-width: 0;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.notification-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-dim);
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  transition: color var(--motion-duration-fast) var(--motion-easing-out),
+              background-color var(--motion-duration-fast) var(--motion-easing-out);
+}
+
+.notification-close:hover {
+  color: var(--text-main);
+  background-color: var(--surface-3);
+}
+
+@media (max-width: 640px) {
+  .notifications-container {
+    bottom: 10px;
+    max-width: 95vw;
+  }
+
+  .notification {
+    min-width: 280px;
+  }
+}

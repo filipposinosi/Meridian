@@ -1,0 +1,14 @@
+Meridian — Copyright © 2026 Filippo Sinosi
+
+Additional term under GNU GPL version 3, section 7(b)
+
+When you convey Meridian or a modified version under the GNU GPL, preserve
+the following attribution in the covered material or in the Appropriate
+Legal Notices displayed by a work containing it:
+
+    Meridian — Copyright © 2026 Filippo Sinosi
+
+This term applies only to original Meridian material for which Filippo
+Sinosi has authority to impose it. It does not change the terms of
+third-party software, models or data. It does not require attribution in
+research papers, presentations or outputs merely produced with Meridian.

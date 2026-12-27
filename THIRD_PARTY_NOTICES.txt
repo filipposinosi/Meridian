@@ -1,0 +1,46 @@
+Meridian third-party notices
+============================
+
+Meridian itself is licensed under the GPL-3.0-or-later (see LICENSE, shipped
+next to this file). Meridian includes or redistributes the following third-party
+material. Each keeps its own license; nothing here changes those terms.
+
+NiiVue (@niivue/niivue 0.69.0)
+  Bundled in the web UI. License: BSD-2-Clause. Copyright the niivue authors.
+  https://github.com/niivue/niivue
+
+fs_default.txt (config/fs_default.txt)
+  Lookup table from MRtrix3. Copyright (c) 2008-2022 the MRtrix3 contributors.
+  License: Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/). The
+  source form is this file, unmodified apart from the header shown in it.
+  MRtrix3 itself is NOT bundled; it is an optional host dependency.
+
+synthsr_predict_command_line.py (backend/app/patches/)
+  A patched copy of SynthSR's predict_command_line.py, installed over the
+  upstream checkout by the optional SynthSR installer. Copyright 2020 Benjamin
+  Billot. License: Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+  https://github.com/BBillot/SynthSR
+
+Solar icon set (@iconify-json/solar, src/generated/solarIcons.json; also inlined
+in the desktop setup window)
+  Copyright (c) 480 Design. License: Creative Commons Attribution 4.0
+  International (https://creativecommons.org/licenses/by/4.0/).
+  https://icon-sets.iconify.design/solar/
+
+Fonts: Inter, JetBrains Mono, Source Serif 4 (@fontsource packages)
+  Copyright The Inter Project Authors; The JetBrains Mono Project Authors;
+  Adobe (Source Serif). License: SIL Open Font License 1.1
+  (https://openfontlicense.org).
+
+Electron and Chromium
+  The Electron runtime and Chromium ship their own license files
+  (LICENSE, LICENSES.chromium.html) inside the application package.
+
+Python and npm dependencies
+  The Python backend packages (installed on first run from PyPI) and the npm
+  packages compiled into the web UI keep their own licenses; see their
+  package metadata.
+
+External tools Meridian drives (MRtrix3, ANTs, FreeSurfer, QSIPrep, TractSeg,
+scilpy, SynthSeg, SynthStrip, GlioMODA, LIT, DSI Studio, nii2mesh, Docker) are
+not bundled. Install and use them under their own licenses.

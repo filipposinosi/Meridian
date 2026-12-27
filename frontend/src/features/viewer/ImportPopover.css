@@ -1,0 +1,30 @@
+.import-pop { display: flex; flex-direction: column; gap: 4px; padding: 8px; }
+.import-pop__title { font-size: 0.75rem; font-weight: 600; opacity: 0.7; padding: 2px 6px 4px;}
+.import-pop__opt {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 8px 10px; border: 1px solid transparent; border-radius: var(--radius);
+  background: transparent; color: inherit; cursor: pointer; font: inherit;
+}
+.import-pop__opt:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-main); }
+.import-pop__opt:disabled { opacity: 0.5; cursor: not-allowed; }
+.import-pop__text { display: flex; flex-direction: column; min-width: 0; }
+.import-pop__label { font-size: 0.85rem; font-weight: 600; }
+.import-pop__hint { font-size: 0.75rem; opacity: 0.65; overflow-wrap: anywhere; }
+.import-pop__busy { font-size: 0.75rem; padding: 4px 8px; opacity: 0.8; }
+.import-pop__errors { margin: 4px 0 0; padding: 6px 8px 6px 22px; font-size: 0.75rem; color: var(--danger); max-height: 120px; overflow: auto; }
+.import-pop__spin { animation: import-pop-spin 1s linear infinite; }
+@keyframes import-pop-spin { to { transform: rotate(360deg); } }
+/* Selectable rows (Export popover) */
+.import-pop__opt.is-selected { background: var(--accent-soft); border-color: var(--primary-text); }
+.import-pop__check { margin-left: auto; flex: none; opacity: 0.35; }
+.import-pop__opt.is-selected .import-pop__check { opacity: 1; color: var(--primary-text); }
+.import-pop__chips { display: flex; gap: 6px; padding: 2px 10px 6px 42px; }
+.import-pop__chip {
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-main);
+  background: transparent; color: inherit; font: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+}
+.import-pop__chip.is-selected { background: var(--primary-text); border-color: var(--primary-text); color: var(--text-inverse); }
+.import-pop__footer { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 4px 2px; border-top: 1px solid var(--border-main); margin-top: 4px; }
+.lat-popover.import-pop-host { max-height: min(80vh, 640px); }
+.import-pop__opt > svg:first-child { flex: none; }
+.import-pop__group { display: flex; flex-direction: column; gap: 4px; }

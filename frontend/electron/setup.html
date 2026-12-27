@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Setting up Meridian</title>
+    <style>
+      /* Tokens mirror DESIGN.md (paper canvas, ink, cobalt as navigation signal). */
+      :root {
+        color-scheme: light dark;
+        --canvas: #FAF8F3;
+        --parchment: #F4F1EA;
+        --ink: #15171C;
+        --ink-dim: #5B5F66;
+        --blue: #2547D6;
+        --blue-soft: #EEF1FB;
+        --red: #B91C1C;
+        --hairline: rgba(21, 23, 28, 0.14);
+        --btn-bg: #0E1018;
+        --btn-ink: #FAF8F3;
+        --sans: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+        --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: #0E1018;
+          --parchment: #15171C;
+          --ink: #FAF8F3;
+          --ink-dim: #9095A0;
+          --blue: #7F97F0;
+          --blue-soft: #1A2140;
+          --red: #F08A8A;
+          --hairline: rgba(250, 248, 243, 0.16);
+          --btn-bg: #FAF8F3;
+          --btn-ink: #0E1018;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: var(--sans); background: var(--canvas); color: var(--ink);
+        margin: 0; padding: 32px 36px; user-select: none;
+      }
+      h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; margin: 0 0 8px; }
+      p { font-size: 13px; line-height: 1.5; color: var(--ink-dim); margin: 0 0 10px; }
+      /* Plain CSS keyframes: this standalone page has no bundler, so motion/react cannot run here. */
+      .pane { display: none; }
+      .pane.active { display: block; animation: paneIn 0.25s ease-out; }
+      .pane.back.active { animation-name: paneInBack; }
+      @keyframes paneIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+      @keyframes paneInBack { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .pane.active { animation: none; }
+        #bar.indeterminate { animation: none; margin-left: 0; width: 100% !important; opacity: 0.4; }
+      }
+      #steps { display: flex; gap: 8px; align-items: center; margin: 0 0 20px; }
+      .dot { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-dim); }
+      .dot .n {
+        width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--hairline);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: var(--mono); font-size: 10px;
+      }
+      .dot.current { color: var(--ink); }
+      .dot.current .n, .dot.done .n { border-color: var(--blue); color: var(--blue); }
+      .dot.done .n { background: var(--blue-soft); }
+      .dot-sep { flex: 0 0 18px; height: 1px; background: var(--hairline); }
+      .item {
+        display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border-radius: 4px;
+        margin: 6px 0; border: 1px solid var(--hairline); background: var(--parchment); cursor: pointer;
+      }
+      .item:hover { border-color: var(--blue); }
+      .item input { margin-top: 2px; accent-color: var(--blue); }
+      .item .t { font-size: 13px; font-weight: 600; }
+      /* Bundle cards: one big selectable card per purpose; selection = full cobalt border + soft tint (no stripes). */
+      #bundle-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 6px; }
+      .bundle {
+        position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+        min-width: 0; padding: 14px 14px 12px; text-align: left; border-radius: 6px;
+        border: 1px solid var(--hairline); background: var(--parchment);
+        transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
+      }
+      .bundle:hover { border-color: var(--ink-dim); }
+      .bundle .tile {
+        display: grid; place-items: center; width: 52px; height: 52px; border-radius: 6px;
+        background: var(--canvas); color: var(--ink-dim); transition: color 0.15s ease-out;
+      }
+      .bundle .txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; width: 100%; }
+      .bundle .lbl { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+      .bundle .desc { font-size: 12px; line-height: 1.45; color: var(--ink-dim); }
+      .bundle .tools { font-size: 11.5px; line-height: 1.4; color: var(--ink-dim); margin-top: auto; padding-top: 6px; overflow-wrap: anywhere; }
+      .bundle .size { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); }
+      .bundle .chk { position: absolute; top: 12px; right: 12px; opacity: 0.35; color: var(--ink); }
+      .bundle .chk .tick, .bundle .chk .dash { display: none; }
+      .bundle.is-selected { background: var(--blue-soft); border-color: var(--blue); }
+      .bundle.is-partial { border-color: var(--blue); border-style: dashed; }
+      .bundle.is-selected .tile, .bundle.is-partial .tile { color: var(--blue); }
+      .bundle.is-selected .chk, .bundle.is-partial .chk { opacity: 1; color: var(--blue); }
+      .bundle.is-selected .tick, .bundle.is-partial .dash { display: block; }
+      @media (prefers-reduced-motion: reduce) { .bundle, .bundle .tile { transition: none; } }
+      #advanced-toggle { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; }
+      #advanced-toggle svg { transition: transform 0.15s ease; }
+      #advanced-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+      #optional-list { max-height: 30vh; overflow-y: auto; padding-right: 4px; }
+      .item .size { font-weight: 400; color: var(--ink-dim); margin-left: 6px; font-size: 12px; }
+      .item .w { font-size: 12px; color: var(--ink-dim); margin-top: 2px; line-height: 1.4; }
+      .item .tag {
+        font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;
+        color: var(--blue); border: 1px solid var(--blue); border-radius: 4px;
+        padding: 1px 5px; margin-left: 6px; white-space: nowrap;
+      }
+      .row { display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end; }
+      .row.spread { justify-content: space-between; }
+      .bulk { display: flex; gap: 8px; margin: 4px 0 2px; }
+      button {
+        font-family: var(--sans); font-size: 13px; padding: 8px 16px; border-radius: 4px; cursor: pointer;
+        border: 1px solid var(--hairline); background: transparent; color: var(--ink);
+      }
+      button:hover { border-color: var(--ink-dim); }
+      button:focus-visible, .item:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+      button.primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      button.linklike { border: none; color: var(--blue); padding: 4px 6px; }
+      #hint { font-size: 12px; color: var(--red); min-height: 16px; margin-top: 8px; }
+      #step-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-dim); margin-top: 20px; }
+      #bar-wrap { height: 6px; border-radius: 4px; margin: 8px 0 10px; background: var(--parchment); border: 1px solid var(--hairline); overflow: hidden; }
+      #bar { height: 100%; width: 0%; border-radius: 4px; background: var(--blue); transition: width 0.2s ease; }
+      #bar.indeterminate { width: 40% !important; animation: slide 1.2s ease-in-out infinite alternate; }
+      #bar.failed { background: var(--red); }
+      @keyframes slide { from { margin-left: -40%; } to { margin-left: 100%; } }
+      #status { font-size: 13px; min-height: 18px; color: var(--ink); }
+      #detail { font-family: var(--mono); font-size: 12px; min-height: 18px; color: var(--ink-dim); margin-top: 2px; }
+      #error {
+        display: none; margin-top: 16px; padding: 12px; border: 1px solid var(--red); border-radius: 4px;
+      }
+      #error h2 { font-size: 14px; font-weight: 600; color: var(--red); margin: 0 0 4px; }
+      #error p { color: var(--ink); margin: 0 0 8px; }
+      #error .kv { font-family: var(--mono); font-size: 12px; display: flex; justify-content: space-between; max-width: 260px; margin: 2px 0; }
+      #error pre {
+        font-family: var(--mono); font-size: 11px; color: var(--ink-dim); white-space: pre-wrap; word-break: break-word;
+        margin: 8px 0 0; max-height: 84px; overflow: auto; user-select: text;
+      }
+      #actions { display: none; margin-top: 16px; gap: 8px; }
+      #install { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="wizard">
+      <div id="steps" aria-hidden="true">
+        <span class="dot" data-step="1"><span class="n">1</span><span data-s="stepWelcome">Welcome</span></span>
+        <span class="dot-sep"></span>
+        <span class="dot" data-step="2"><span class="n">2</span><span data-s="stepRequired">Required</span></span>
+        <span class="dot-sep"></span>
+        <span class="dot" data-step="3"><span class="n">3</span><span data-s="stepOptional">Optional</span></span>
+      </div>
+
+      <section class="pane" data-pane="1">
+        <h1 data-s="welcomeTitle">Welcome to Meridian</h1>
+        <p data-s="welcomeIntro"></p>
+        <p data-s="welcome1"></p>
+        <p data-s="welcome2"></p>
+        <p data-s="welcome3"></p>
+        <div class="row">
+          <button id="to2" class="primary" data-s="continue">Continue</button>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="2">
+        <h1 data-s="requiredTitle">Required components</h1>
+        <p data-s="requiredIntro"></p>
+        <div id="mandatory-list"></div>
+        <div id="hint"></div>
+        <div class="row spread">
+          <button id="back1" data-s="back">Back</button>
+          <button id="to3" class="primary" disabled data-s="continue">Continue</button>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="3">
+        <h1 id="optional-title" data-s="optionalTitle">Optional extras</h1>
+        <p data-s="optionalIntro"></p>
+        <div id="bundle-list" role="group" aria-labelledby="optional-title"></div>
+        <button id="advanced-toggle" class="linklike" aria-expanded="false" aria-controls="advanced">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 1.5 6.5 5 3 8.5"/></svg>
+          <span data-s="advancedToggle">Advanced: choose individual tools</span>
+        </button>
+        <div id="advanced" hidden>
+          <div class="bulk">
+            <button id="select-all" class="linklike" data-s="selectAll">Select all</button>
+            <button id="deselect-all" class="linklike" data-s="deselectAll">Deselect all</button>
+          </div>
+          <div id="optional-list"></div>
+        </div>
+        <div class="row spread">
+          <button id="back2" data-s="back">Back</button>
+          <button id="begin" class="primary" data-s="begin">Begin setup</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="install">
+      <h1 data-s="installTitle">Setting up Meridian</h1>
+      <div id="step-label"></div>
+      <div id="bar-wrap"><div id="bar" class="indeterminate"></div></div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <div id="detail"></div>
+      <div id="error" role="alert">
+        <h2 id="error-title"></h2>
+        <p id="error-body"></p>
+        <div id="error-kv"></div>
+        <pre id="error-raw"></pre>
+      </div>
+      <div id="actions">
+        <button id="retry" class="primary" data-s="retry">Retry</button>
+        <button id="offline" data-s="useOffline" style="display:none">Use offline bundle...</button>
+        <button id="back" data-s="back" style="display:none">Back</button>
+        <button id="logs" data-s="showLogs">Show logs</button>
+        <button id="quit" data-s="quit">Quit</button>
+      </div>
+    </div>
+
+    <script>
+      const panes = [...document.querySelectorAll('.pane')];
+      const dots = [...document.querySelectorAll('.dot')];
+      const mandatoryList = document.getElementById('mandatory-list');
+      const optionalList = document.getElementById('optional-list');
+      const to3 = document.getElementById('to3');
+      const hint = document.getElementById('hint');
+      const wizard = document.getElementById('wizard');
+      const install = document.getElementById('install');
+      const bar = document.getElementById('bar');
+      const status = document.getElementById('status');
+      const detail = document.getElementById('detail');
+      const stepLabel = document.getElementById('step-label');
+      const errorBox = document.getElementById('error');
+      const actions = document.getElementById('actions');
+
+      let T = {};
+      const t = (key, vars = {}) =>
+        String(T[key] ?? key).replace(/\{(\w+)\}/g, (_m, k) => (vars[k] === undefined ? '' : vars[k]));
+
+      let bundles = [];
+      const bundleList = document.getElementById('bundle-list');
+      const advanced = document.getElementById('advanced');
+      const advancedToggle = document.getElementById('advanced-toggle');
+      // Solar icons (CC BY 4.0, 480 Design), the same set the app uses: see THIRD_PARTY_NOTICES.txt.
+      const BUNDLE_ICONS = {
+        core: '<g fill="currentColor" opacity=".5"><path d="M21.5011 15.4992C21.8095 15.2244 22.2827 15.2511 22.5587 15.5588C22.8349 15.8671 22.8092 16.3409 22.5011 16.6174L22.4992 16.6183L22.4982 16.6203L22.4933 16.6242L22.4796 16.6359C22.4685 16.6455 22.4528 16.6591 22.4337 16.675C22.3957 16.7067 22.342 16.7503 22.2726 16.8039C22.1331 16.9117 21.9298 17.0597 21.6632 17.2326C21.1301 17.5783 20.3426 18.0235 19.2999 18.4406L16.3761 19.6105C14.4994 20.3615 13.3793 20.8088 12.0001 20.8088C10.6209 20.8088 9.50094 20.3615 7.62416 19.6105L4.70033 18.4406C3.65766 18.0235 2.87014 17.5783 2.33705 17.2326C2.07048 17.0597 1.86716 16.9117 1.72767 16.8039C1.65797 16.75 1.60359 16.7067 1.56556 16.675C1.54657 16.6591 1.53174 16.6455 1.52064 16.6359L1.50697 16.6242L1.50209 16.6203L1.50111 16.6183L1.49916 16.6174C1.19132 16.3408 1.16542 15.867 1.44154 15.5588C1.71758 15.2511 2.19078 15.2244 2.49916 15.4992L2.50306 15.5021C2.50749 15.506 2.51556 15.5137 2.52748 15.5236C2.5515 15.5437 2.59056 15.5755 2.64466 15.6174C2.75339 15.7014 2.92265 15.8257 3.15248 15.9748C3.61227 16.273 4.31396 16.6708 5.25697 17.048L8.06556 18.1711C10.0904 18.981 10.9397 19.3088 12.0001 19.3088C13.0605 19.3088 13.9099 18.981 15.9347 18.1711L18.7423 17.048C19.6852 16.6709 20.387 16.273 20.8468 15.9748C21.0767 15.8257 21.2469 15.7014 21.3556 15.6174C21.4097 15.5755 21.4488 15.5436 21.4728 15.5236C21.4848 15.5136 21.4928 15.5059 21.4972 15.5021L21.4992 15.5002L21.5011 15.4992Z"/><path d="M21.5011 11.4396C21.8095 11.165 22.2828 11.1916 22.5587 11.4992C22.8352 11.8075 22.8094 12.2822 22.5011 12.5588L22.4992 12.5597L22.4933 12.5656L22.4796 12.5773C22.4685 12.5869 22.4528 12.5995 22.4337 12.6154C22.3957 12.6472 22.3422 12.6915 22.2726 12.7453C22.1331 12.8531 21.9298 13.0011 21.6632 13.174C21.1302 13.5197 20.3424 13.964 19.2999 14.381L16.4913 15.5051L16.3761 15.551C14.4994 16.3019 13.3793 16.7502 12.0001 16.7502C10.6209 16.7502 9.50094 16.3019 7.62416 15.551L7.50892 15.5051L4.70033 14.381C3.65789 13.964 2.87011 13.5197 2.33705 13.174C2.07056 13.0012 1.86715 12.8531 1.72767 12.7453C1.65792 12.6914 1.60361 12.6472 1.56556 12.6154C1.54669 12.5996 1.53169 12.5869 1.52064 12.5773L1.50697 12.5656L1.50111 12.5597L1.49916 12.5588C1.191 12.2822 1.16509 11.8075 1.44154 11.4992C1.71758 11.1915 2.19078 11.1658 2.49916 11.4406L2.50306 11.4435C2.50754 11.4474 2.51578 11.4543 2.52748 11.464C2.55144 11.484 2.5905 11.5159 2.64466 11.5578C2.75335 11.6418 2.92276 11.7662 3.15248 11.9152C3.61224 12.2134 4.31404 12.6112 5.25697 12.9885L8.06556 14.1125C10.0904 14.9224 10.9397 15.2502 12.0001 15.2502C13.0605 15.2502 13.9099 14.9224 15.9347 14.1125L18.7423 12.9885C19.6854 12.6112 20.387 12.2134 20.8468 11.9152C21.0767 11.7661 21.2469 11.6418 21.3556 11.5578C21.4098 11.5159 21.4488 11.484 21.4728 11.464C21.4845 11.4542 21.4927 11.4474 21.4972 11.4435L21.5011 11.4396Z"/></g><path fill="currentColor" d="M21.5009 11.4396C21.8092 11.165 22.2825 11.1915 22.5585 11.4991C22.8349 11.8075 22.8091 12.2822 22.5009 12.5587L22.4989 12.5597L22.4931 12.5655L22.4794 12.5773C22.4683 12.5869 22.4525 12.5995 22.4335 12.6153C22.3954 12.6471 22.342 12.6914 22.2723 12.7452C22.1329 12.853 21.9295 13.0011 21.663 13.1739C21.1299 13.5196 20.3421 13.964 19.2997 14.381L16.4911 15.505L16.3759 15.5509C14.4991 16.3018 13.3791 16.7501 11.9999 16.7501C10.6207 16.7501 9.5007 16.3018 7.62391 15.5509L7.50868 15.505L4.70008 14.381C3.65765 13.964 2.86986 13.5196 2.3368 13.1739C2.07032 13.0011 1.86691 12.853 1.72743 12.7452C1.65768 12.6913 1.60337 12.6471 1.56532 12.6153C1.54644 12.5996 1.53145 12.5868 1.5204 12.5773L1.50672 12.5655L1.50086 12.5597L1.49891 12.5587C1.19075 12.2821 1.16484 11.8074 1.44129 11.4991C1.71733 11.1914 2.19053 11.1657 2.49891 11.4405L2.50282 11.4435C2.5073 11.4473 2.51553 11.4542 2.52723 11.464C2.5512 11.484 2.59025 11.5159 2.64442 11.5577C2.75311 11.6417 2.92252 11.7662 3.15223 11.9152C3.612 12.2133 4.3138 12.6112 5.25672 12.9884L8.06532 14.1124C10.0901 14.9224 10.9395 15.2501 11.9999 15.2501C13.0603 15.2501 13.9097 14.9223 15.9345 14.1124L18.7421 12.9884C19.6851 12.6112 20.3867 12.2134 20.8466 11.9152C21.0765 11.766 21.2466 11.6418 21.3554 11.5577C21.4095 11.5159 21.4486 11.484 21.4725 11.464C21.4843 11.4542 21.4925 11.4473 21.497 11.4435L21.5009 11.4396Z" opacity=".5"/><path fill="currentColor" d="M12 3.25C13.3792 3.25 14.4992 3.69828 16.376 4.44922L19.3447 5.63672C20.2993 6.01854 21.0728 6.3282 21.6035 6.60645C21.872 6.74721 22.1324 6.90627 22.333 7.09863C22.5392 7.29638 22.75 7.59658 22.75 8C22.75 8.40342 22.5392 8.70362 22.333 8.90137C22.1324 9.09373 21.872 9.25279 21.6035 9.39355C21.0728 9.6718 20.2993 9.98147 19.3447 10.3633L16.376 11.5508C14.4992 12.3017 13.3792 12.75 12 12.75C10.6208 12.75 9.50081 12.3017 7.62402 11.5508L4.65527 10.3633C3.70069 9.98147 2.92722 9.6718 2.39648 9.39355C2.12801 9.25279 1.86758 9.09373 1.66699 8.90137C1.46083 8.70362 1.25 8.40342 1.25 8C1.25 7.59658 1.46083 7.29638 1.66699 7.09863C1.86758 6.90627 2.12801 6.74721 2.39648 6.60645C2.92723 6.3282 3.70068 6.01854 4.65527 5.63672L7.62402 4.44922C9.50081 3.69828 10.6208 3.25 12 3.25Z"/>',
+        tractography: '<path fill="currentColor" d="M3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28596 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28596 2 4.92893 3.46447 3.46447Z" opacity=".5"/><path fill="currentColor" d="M12.75 17.5C12.75 17.9142 12.4142 18.25 12 18.25C11.5858 18.25 11.25 17.9142 11.25 17.5V11.5C11.25 9.70508 9.79493 8.25 8 8.25H7.81066L8.03033 8.46967C8.32322 8.76256 8.32322 9.23744 8.03033 9.53033C7.73744 9.82322 7.26256 9.82322 6.96967 9.53033L5.46967 8.03033C5.17678 7.73744 5.17678 7.26256 5.46967 6.96967L6.96967 5.46967C7.26256 5.17678 7.73744 5.17678 8.03033 5.46967C8.32322 5.76256 8.32322 6.23744 8.03033 6.53033L7.81066 6.75H8C9.67947 6.75 11.1554 7.62162 12 8.93719C12.8446 7.62162 14.3205 6.75 16 6.75H16.1893L15.9697 6.53033C15.6768 6.23744 15.6768 5.76256 15.9697 5.46967C16.2626 5.17678 16.7374 5.17678 17.0303 5.46967L18.5303 6.96967C18.8232 7.26256 18.8232 7.73744 18.5303 8.03033L17.0303 9.53033C16.7374 9.82322 16.2626 9.82322 15.9697 9.53033C15.6768 9.23744 15.6768 8.76256 15.9697 8.46967L16.1893 8.25H16C14.2051 8.25 12.75 9.70508 12.75 11.5V17.5Z"/>',
+        segmentation: '<g fill="currentColor" opacity=".5"><path d="M8.24889 21.9998C11.8495 22.0306 12.0009 19.1375 12.0009 18.741V4.60204C12.0009 3.2091 10.4326 1.97248 8.99963 2.00088C6.96718 2.04115 4.67387 3.65296 4.71233 5.85814C1.4012 7.46073 2.07374 10.7123 2.8239 12.1378C0.372706 16.1828 3.74813 21.9614 8.24889 21.9998Z"/><path d="M15.7531 21.9998C12.1525 22.0306 12.0009 19.1375 12.0009 18.741V4.60204C12.0009 3.2091 13.5694 1.97248 15.0023 2.00088C17.0348 2.04115 19.3281 3.65296 19.2896 5.85814C22.6007 7.46073 21.9282 10.7123 21.178 12.1378C23.6292 16.1828 20.2538 21.9614 15.7531 21.9998Z"/></g><path fill="currentColor" d="M9.85442 10.891C8.08221 11.5481 6.18533 10.6596 5.63696 8.91546C5.51504 8.52704 5.74197 8.10908 6.1433 7.98216C6.54466 7.85539 6.96915 8.06796 7.09128 8.45639C7.38671 9.39518 8.38436 9.86247 9.33841 9.509C9.73308 9.36266 10.1689 9.55308 10.3112 9.93451C10.4534 10.316 10.249 10.7445 9.85442 10.891Z"/><path fill="currentColor" d="M8.9633 17.9496C7.1911 18.6067 5.29422 17.7182 4.74584 15.9741C4.62393 15.5856 4.85086 15.1677 5.25218 15.0408C5.65354 14.914 6.07804 15.1266 6.20017 15.515C6.4956 16.4538 7.49325 16.9211 8.4473 16.5676C8.84197 16.4212 9.27776 16.6117 9.42012 16.9931C9.56232 17.3746 9.35787 17.8031 8.9633 17.9496Z"/><path fill="currentColor" d="M14.1471 10.891C15.9193 11.5481 17.8162 10.6596 18.3646 8.91546C18.4865 8.52704 18.2595 8.10908 17.8582 7.98216C17.4569 7.85539 17.0324 8.06796 16.9102 8.45639C16.6148 9.39518 15.6172 9.86247 14.6631 9.509C14.2684 9.36266 13.8326 9.55308 13.6903 9.93451C13.5481 10.316 13.7525 10.7445 14.1471 10.891Z"/><path fill="currentColor" d="M15.0382 17.9496C16.8104 18.6067 18.7073 17.7182 19.2557 15.9741C19.3776 15.5856 19.1507 15.1677 18.7493 15.0408C18.348 14.914 17.9235 15.1266 17.8013 15.515C17.5059 16.4538 16.5083 16.9211 15.5542 16.5676C15.1595 16.4212 14.7238 16.6117 14.5814 16.9931C14.4392 17.3746 14.6436 17.8031 15.0382 17.9496Z"/>',
+        other: '<g fill="currentColor" opacity=".5"><path d="M17.5 13C19.6213 13 20.6818 13.0002 21.3408 13.6592C21.9998 14.3182 22 15.3787 22 17.5C22 19.6213 21.9998 20.6818 21.3408 21.3408C20.6818 21.9998 19.6213 22 17.5 22C15.3787 22 14.3182 21.9998 13.6592 21.3408C13.0002 20.6818 13 19.6213 13 17.5C13 15.3787 13.0002 14.3182 13.6592 13.6592C14.3182 13.0002 15.3787 13 17.5 13Z"/><path d="M6.5 2C8.62132 2 9.68181 2.00017 10.3408 2.65918C10.9998 3.31819 11 4.37868 11 6.5C11 8.62132 10.9998 9.68181 10.3408 10.3408C9.68181 10.9998 8.62132 11 6.5 11C4.37868 11 3.31819 10.9998 2.65918 10.3408C2.00017 9.68181 2 8.62132 2 6.5C2 4.37868 2.00017 3.31819 2.65918 2.65918C3.31819 2.00017 4.37868 2 6.5 2Z"/></g><path fill="currentColor" d="M6.5 13C8.62132 13 9.68181 13.0002 10.3408 13.6592C10.9998 14.3182 11 15.3787 11 17.5C11 19.6213 10.9998 20.6818 10.3408 21.3408C9.68181 21.9998 8.62132 22 6.5 22C4.37868 22 3.31819 21.9998 2.65918 21.3408C2.00017 20.6818 2 19.6213 2 17.5C2 15.3787 2.00017 14.3182 2.65918 13.6592C3.31819 13.0002 4.37868 13 6.5 13Z"/><path fill="currentColor" d="M17.5 2C19.6213 2 20.6818 2.00017 21.3408 2.65918C21.9998 3.31819 22 4.37868 22 6.5C22 8.62132 21.9998 9.68181 21.3408 10.3408C20.6818 10.9998 19.6213 11 17.5 11C15.3787 11 14.3182 10.9998 13.6592 10.3408C13.0002 9.68181 13 8.62132 13 6.5C13 4.37868 13.0002 3.31819 13.6592 2.65918C14.3182 2.00017 15.3787 2 17.5 2Z"/>',
+      };
+      const iconAttrs = 'viewBox="0 0 24 24" aria-hidden="true"';
+      const svgAttrs = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+
+      let mandatoryIds = [];
+      let optionalIds = [];
+      // True only when the catalog itself failed to load (vs. a later
+      // provisioning failure): Retry then reloads the window instead of
+      // re-running provisioning with no selections.
+      let loadFailed = false;
+
+      const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+      const gb = (bytes) => `${(bytes / 1073741824).toFixed(1)} GB`;
+
+      function applyStrings() {
+        document.querySelectorAll('[data-s]').forEach((el) => {
+          const value = T[el.dataset.s];
+          if (value) el.textContent = value;
+        });
+        document.title = t('windowTitle');
+      }
+
+      function goStep(n, back = false) {
+        panes.forEach((pane) => {
+          const active = pane.dataset.pane === String(n);
+          pane.classList.toggle('active', active);
+          pane.classList.toggle('back', active && back);
+        });
+        dots.forEach((dot) => {
+          const s = Number(dot.dataset.step);
+          dot.classList.toggle('current', s === n);
+          dot.classList.toggle('done', s < n);
+        });
+      }
+
+      function updateGate() {
+        const checked = new Set(
+          [...mandatoryList.querySelectorAll('input:checked')].map((input) => input.value)
+        );
+        const missing = mandatoryIds.filter((id) => !checked.has(id));
+        to3.disabled = missing.length > 0;
+        hint.textContent = missing.length > 0 ? t('requiredHint') : '';
+      }
+
+      function renderItem(container, item, tag) {
+        const label = document.createElement('label');
+        label.className = 'item';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.value = item.id;
+        box.checked = tag ? true : item.defaultOn === true;
+        box.dataset.requires = (item.requires || []).join(' ');
+        const text = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 't';
+        title.textContent = T[`item.${item.id}.title`] || item.title;
+        if (item.size) {
+          const sizeEl = document.createElement('span');
+          sizeEl.className = 'size';
+          sizeEl.textContent = item.size;
+          title.appendChild(sizeEl);
+        }
+        if (tag) {
+          const tagEl = document.createElement('span');
+          tagEl.className = 'tag';
+          tagEl.textContent = tag;
+          title.appendChild(tagEl);
+        }
+        const why = document.createElement('div');
+        why.className = 'w';
+        why.textContent = T[`item.${item.id}.why`] || item.why;
+        text.appendChild(title);
+        text.appendChild(why);
+        label.appendChild(box);
+        label.appendChild(text);
+        container.appendChild(label);
+        return box;
+      }
+
+      const boxById = (id) => [...optionalList.querySelectorAll('input')].find((b) => b.value === id);
+
+      // The checkboxes are the only state: a card is derived from its members' boxes.
+      function bundleState(bundle) {
+        const boxes = bundle.items.map(boxById).filter(Boolean);
+        const n = boxes.filter((b) => b.checked).length;
+        return n > 0 && n === boxes.length ? 'true' : n > 0 ? 'mixed' : 'false';
+      }
+
+      function refreshBundles() {
+        bundleList.querySelectorAll('.bundle').forEach((card) => {
+          const state = bundleState(bundles.find((b) => b.id === card.dataset.id));
+          card.setAttribute('aria-checked', state);
+          card.classList.toggle('is-selected', state === 'true');
+          card.classList.toggle('is-partial', state === 'mixed');
+        });
+      }
+
+      // Ticking a tool ticks its prerequisites; clearing one clears its dependents (SynthStrip/LIT need Docker).
+      function applyDeps(box) {
+        const boxes = [...optionalList.querySelectorAll('input')];
+        if (box.checked) {
+          (box.dataset.requires || '').split(' ').filter(Boolean).forEach((id) => {
+            const dep = boxes.find((b) => b.value === id);
+            if (dep) dep.checked = true;
+          });
+        } else {
+          boxes.filter((b) => (b.dataset.requires || '').split(' ').includes(box.value)).forEach((b) => { b.checked = false; });
+        }
+      }
+
+      async function toggleBundle(bundle) {
+        if (bundleState(bundle) === 'true') {
+          const selected = bundles.filter((b) => bundleState(b) === 'true').map((b) => b.id);
+          const ids = await window.setup.bundleUntick(bundle.id, selected);
+          ids.forEach((id) => {
+            const box = boxById(id);
+            if (box) { box.checked = false; applyDeps(box); }
+          });
+        } else {
+          bundle.closure.forEach((id) => { const box = boxById(id); if (box) box.checked = true; });
+        }
+        refreshBundles();
+      }
+
+      function renderBundles(list, items) {
+        const titleOf = (id) => {
+          const item = items.find((i) => i.id === id);
+          return String(T[`item.${id}.title`] || item.title).replace(/\s*\(.*\)$/, '');
+        };
+        // 'other' is not a card: its tools stay in the Advanced list.
+        bundles = list.filter((b) => b.items.length > 0 && b.id !== 'other');
+        bundles.forEach((bundle) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'bundle';
+          card.dataset.id = bundle.id;
+          card.setAttribute('role', 'checkbox');
+          card.innerHTML =
+            `<span class="tile"><svg width="32" height="32" ${iconAttrs}>${BUNDLE_ICONS[bundle.id] || BUNDLE_ICONS.other}</svg></span>` +
+            '<div class="txt"><div class="lbl"></div><div class="desc"></div><div class="tools"></div><div class="size"></div></div>' +
+            `<svg class="chk" width="22" height="22" ${svgAttrs}><circle cx="12" cy="12" r="9"/><path class="tick" d="m8 12.5 3 3 5-6"/><path class="dash" d="M8.5 12h7"/></svg>`;
+          card.querySelector('.lbl').textContent = t(`bundle.${bundle.id}.name`);
+          card.querySelector('.desc').textContent = t(`bundle.${bundle.id}.desc`);
+          card.querySelector('.tools').textContent = t('bundleIncludes', { list: bundle.items.map(titleOf).join(', ') });
+          card.querySelector('.size').textContent = t('bundleSize', { size: bundle.sizeLabel });
+          card.addEventListener('click', () => toggleBundle(bundle));
+          bundleList.appendChild(card);
+        });
+      }
+
+      async function init() {
+        try {
+          const strings = await window.setup.getStrings();
+          T = strings.table;
+          document.documentElement.lang = strings.lang;
+        } catch (_error) {
+          T = {};
+        }
+        applyStrings();
+        goStep(1);
+        try {
+          const { items, bundles: bundleData = [] } = await window.setup.getItems();
+          mandatoryIds = items.filter((item) => item.group === 'mandatory').map((item) => item.id);
+          optionalIds = items.filter((item) => item.group === 'optional').map((item) => item.id);
+          items
+            .filter((item) => item.group === 'mandatory')
+            .forEach((item) => renderItem(mandatoryList, item, t('requiredTag'))
+              .addEventListener('change', updateGate));
+          items
+            .filter((item) => item.group === 'optional')
+            .forEach((item) => renderItem(optionalList, item, null));
+          renderBundles(bundleData, items);
+          bundles.filter((b) => b.defaultOn).forEach((b) => b.closure.forEach((id) => { boxById(id).checked = true; }));
+          refreshBundles();
+          updateGate();
+        } catch (error) {
+          loadFailed = true;
+          showError({ code: 'generic', message: t('loadFailed', { detail: error?.message || error }) });
+        }
+      }
+
+      function selectedIds() {
+        return [
+          ...mandatoryList.querySelectorAll('input:checked'),
+          ...optionalList.querySelectorAll('input:checked'),
+        ].map((input) => input.value);
+      }
+
+      document.getElementById('to2').addEventListener('click', () => goStep(2));
+      document.getElementById('back1').addEventListener('click', () => goStep(1, true));
+      to3.addEventListener('click', () => goStep(3));
+      document.getElementById('back2').addEventListener('click', () => goStep(2, true));
+      optionalList.addEventListener('change', (event) => {
+        if (!(event.target instanceof HTMLInputElement)) return;
+        applyDeps(event.target);
+        refreshBundles();
+      });
+      advancedToggle.addEventListener('click', () => {
+        const open = advancedToggle.getAttribute('aria-expanded') !== 'true';
+        advancedToggle.setAttribute('aria-expanded', String(open));
+        advanced.hidden = !open;
+      });
+      document.getElementById('select-all').addEventListener('click', () => {
+        optionalList.querySelectorAll('input').forEach((input) => { input.checked = true; });
+        refreshBundles();
+      });
+      document.getElementById('deselect-all').addEventListener('click', () => {
+        // Scoped to this step's optional items only: required items live on
+        // step 2 and are never cleared here, so Continue cannot be silently
+        // re-blocked behind the user's back.
+        optionalList.querySelectorAll('input').forEach((input) => { input.checked = false; });
+        refreshBundles();
+      });
+      document.getElementById('begin').addEventListener('click', () => {
+        wizard.style.display = 'none';
+        install.style.display = 'block';
+        status.textContent = t('starting');
+        window.setup?.begin(selectedIds());
+      });
+
+      function showError(event) {
+        wizard.style.display = 'none';
+        install.style.display = 'block';
+        bar.classList.remove('indeterminate');
+        bar.classList.add('failed');
+        const code = event.code || 'generic';
+        const known = { 'disk-space': 'errDisk', network: 'errNetwork', offline: 'errOffline', integrity: 'errIntegrity', command: 'errCommand' }[code] || 'errGeneric';
+        document.getElementById('error-title').textContent = t(`${known}Title`);
+        document.getElementById('error-body').textContent = known === 'errGeneric' && loadFailed ? event.message : t(`${known}Body`);
+        const kv = document.getElementById('error-kv');
+        kv.textContent = '';
+        if (code === 'disk-space' && event.details) {
+          for (const [label, value] of [[t('diskRequired'), event.details.requiredBytes], [t('diskAvailable'), event.details.availableBytes]]) {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'kv';
+            rowEl.append(Object.assign(document.createElement('span'), { textContent: label }));
+            rowEl.append(Object.assign(document.createElement('span'), { textContent: typeof value === 'number' ? gb(value) : '' }));
+            kv.appendChild(rowEl);
+          }
+        }
+        // The raw message is evidence, not the explanation: shown small, last lines only.
+        document.getElementById('error-raw').textContent =
+          code === 'disk-space' || loadFailed ? '' : String(event.message || '').split('\n').slice(-6).join('\n');
+        errorBox.style.display = 'block';
+        actions.style.display = 'flex';
+        document.getElementById('logs').style.display = loadFailed ? 'none' : '';
+        document.getElementById('offline').style.display = !loadFailed && (code === 'network' || code === 'offline' || code === 'command') ? '' : 'none';
+        document.getElementById('back').style.display = !loadFailed && code === 'offline' ? '' : 'none';
+        stepLabel.textContent = '';
+        detail.textContent = '';
+        status.textContent = t('failed');
+      }
+
+      const PHASE_KEY = {
+        download: 'phase_download', extract: 'phase_extract', venv: 'phase_venv',
+        'backend-deps': 'phase_deps', verify: 'phase_verify', finalize: 'phase_verify', done: 'phase_done',
+      };
+
+      function showProgress(event) {
+        errorBox.style.display = 'none';
+        actions.style.display = 'none';
+        bar.classList.remove('failed');
+        const key = (event.offline && event.phase === 'download' ? 'phase_offline' : null) || PHASE_KEY[event.phase] || (String(event.phase).startsWith('extra-') ? 'phase_extra' : null);
+        status.textContent = key ? t(key) : event.message;
+        if (event.step && event.totalSteps) {
+          stepLabel.textContent = t('stepOf', { n: event.step, total: event.totalSteps });
+        }
+        if (typeof event.overall === 'number') {
+          bar.classList.remove('indeterminate');
+          bar.style.width = `${event.overall}%`;
+        } else {
+          bar.classList.add('indeterminate');
+        }
+        let line = '';
+        if (event.retry) {
+          line = t('downloadRetry', { a: event.retry.attempt, b: event.retry.attempts });
+        } else if (event.phase === 'download' && typeof event.percent === 'number') {
+          line = `${event.percent}%`;
+          if (event.totalBytes) line += `  ${mb(event.downloadedBytes)} / ${mb(event.totalBytes)}`;
+        } else if (event.installTotal) {
+          line = t('pkgsInstalling', { n: event.installTotal });
+        } else if (event.packages) {
+          line = t('pkgsResolved', { n: event.packages });
+        }
+        detail.textContent = line;
+      }
+
+      if (window.setup?.onEvent) {
+        window.setup.onEvent((event) => {
+          if (event.type === 'progress') showProgress(event);
+          else if (event.type === 'error') showError(event);
+        });
+      }
+      document.getElementById('retry').addEventListener('click', () => {
+        if (loadFailed) {
+          window.location.reload();
+          return;
+        }
+        // Hide the buttons immediately: the main process only hides them once
+        // a progress event round-trips back, and a fast double-click would
+        // otherwise launch two concurrent provisioning runs.
+        actions.style.display = 'none';
+        errorBox.style.display = 'none';
+        bar.classList.remove('failed');
+        bar.classList.add('indeterminate');
+        detail.textContent = '';
+        status.textContent = t('retrying');
+        window.setup?.retry();
+      });
+      document.getElementById('offline').addEventListener('click', () => window.setup?.useOfflineBundle());
+      document.getElementById('back').addEventListener('click', () => window.location.reload());
+      document.getElementById('logs').addEventListener('click', () => window.setup?.showLogs());
+      document.getElementById('quit').addEventListener('click', () => window.setup?.quit());
+
+      init();
+    </script>
+  </body>
+</html>

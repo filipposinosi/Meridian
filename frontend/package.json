@@ -1,0 +1,215 @@
+{
+  "name": "meridian-frontend",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "description": "Meridian — neurosurgical planning suite",
+  "author": {
+    "name": "Filippo Sinosi"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:dev": "MERIDIAN_DEV=1 NODE_ENV=development electron ./electron/main.cjs",
+    "electron:build": "NODE_ENV=production electron-builder --publish never -c.mac.identity=-",
+    "postinstall": "electron-builder install-app-deps",
+    "preelectron:dev": "node electron/generate-icon.cjs",
+    "preelectron:build": "node electron/generate-icon.cjs && npm run build",
+    "dev:desktop": "npm run electron:dev",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:desktop": "node --test electron/desktop-diagnostics.test.cjs electron/runtime-config.test.cjs electron/setup-runtime.test.cjs electron/updater.test.cjs electron/python-path.test.cjs",
+    "smoke": "electron ./electron/main.cjs --smoke-test",
+    "gen:icons": "node scripts/gen-icons.mjs",
+    "check:locales": "node scripts/check-locales.mjs",
+    "test:e2e": "playwright test",
+    "test:render": "playwright test -c playwright.render.config.ts --project=golden",
+    "test:render:all": "RENDER_ALL=1 playwright test -c playwright.render.config.ts --project=golden",
+    "test:render:update": "playwright test -c playwright.render.config.ts --project=golden --update-snapshots",
+    "test:render:gpu": "playwright test -c playwright.render.config.ts --project=gpu",
+    "bench:render": "playwright test -c playwright.render.config.ts --project=bench"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/source-serif-4": "5.3.1",
+    "@iconify/react": "^6.0.2",
+    "@niivue/niivue": "0.69.0",
+    "axios": "^1.6.0",
+    "electron-updater": "^6.8.9",
+    "i18next": "^25.6.0",
+    "motion": "^12.40.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-i18next": "^16.0.0",
+    "shell-env": "^3.0.0",
+    "tree-kill": "^1.2.2"
+  },
+  "devDependencies": {
+    "@iconify-json/solar": "1.2.16",
+    "@iconify/utils": "3.1.7",
+    "@playwright/test": "1.49.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.7",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react": "^5.0.1",
+    "@vitest/coverage-v8": "^3.2.7",
+    "electron": "^43.4.0",
+    "electron-builder": "^26.15.3",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0",
+    "vitest": "^3.2.7"
+  },
+  "build": {
+    "appId": "com.meridian.desktop",
+    "productName": "Meridian",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "filipposinosi",
+        "repo": "Meridian",
+        "releaseType": "release"
+      }
+    ],
+    "directories": {
+      "buildResources": "electron/resources",
+      "output": "release"
+    },
+    "icon": "electron/resources/icon",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "!electron/*.test.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": ".",
+        "filter": [
+          "LICENSE",
+          "ATTRIBUTION.txt",
+          "THIRD_PARTY_NOTICES.txt"
+        ]
+      },
+      {
+        "from": "../backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!tests/**/*",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
+          "!**/*.egg-info/**",
+          "!**/.*",
+          "!**/.*/**",
+          "!**/*.db",
+          "!**/*.rvf*",
+          "!**/*.log",
+          "!-out_assignments"
+        ]
+      },
+      {
+        "from": "../config",
+        "to": "config",
+        "filter": [
+          "FreeSurferColorLUT.txt",
+          "dcm2bids.json",
+          "eddy-config.json",
+          "fs_default.txt"
+        ]
+      },
+      {
+        "from": "../recon",
+        "to": "recon",
+        "filter": [
+          "**/*",
+          "!tests/**/*",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
+          "!**/*.egg-info/**",
+          "!**/.*",
+          "!**/.*/**",
+          "!**/*.db",
+          "!**/*.rvf*",
+          "!**/*.log",
+          "!-out_assignments"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.medical",
+      "minimumSystemVersion": "14.0",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "entitlementsInherit": "electron/entitlements.mac.plist",
+      "entitlements": "electron/entitlements.mac.plist"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Science",
+      "maintainer": "Filippo Sinosi <filipposinosi@users.noreply.github.com>",
+      "synopsis": "Neurosurgical planning suite",
+      "description": "Neurosurgical planning suite",
+      "executableName": "meridian",
+      "desktop": {
+        "entry": {
+          "Name": "Meridian",
+          "Comment": "Neurosurgical planning suite",
+          "Categories": "Science;Education;"
+        }
+      }
+    },
+    "copyright": "Copyright © 2026 Filippo Sinosi",
+    "deb": {
+      "packageName": "meridian",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libasound2 | libasound2t64"
+      ]
+    }
+  },
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/filipposinosi/Meridian"
+}

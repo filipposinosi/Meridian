@@ -1,0 +1,122 @@
+/* ── Splash screen ─────────────────────────────────────────── */
+
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  overflow: hidden;
+  transition: opacity 1.2s var(--motion-easing-out-emphasized, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.splash-screen.exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Tract canvas: animated fiber streamlines ─────────────────── */
+/* JS handles the reveal — no CSS opacity animation needed.        */
+
+.brain-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Wordmark ───────────────────────────────────────────────── */
+
+.splash-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Blurred paper halo lifting the wordmark off the colored tracts behind it */
+.splash-content::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140%;
+  height: 220%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    var(--bg-canvas) 0%,
+    color-mix(in oklab, var(--bg-canvas) 70%, transparent) 38%,
+    transparent 68%
+  );
+  filter: blur(22px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.splash-title {
+  font-size: clamp(3.5rem, 7.5vw, 6.75rem);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  margin: 0;
+  opacity: 0;
+  /* Soft paper glow tight to the glyphs for extra separation from the tubes */
+  text-shadow:
+    0 0 18px var(--bg-canvas),
+    0 0 36px var(--bg-canvas);
+  animation: titleIn 1s 0.55s var(--motion-easing-out-emphasized, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+@keyframes titleIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* ── Subheading + progress ──────────────────────────────────── */
+
+.splash-sub-wrapper {
+  margin-top: 2rem;
+  opacity: 0;
+  animation: subIn 0.7s 1.5s var(--motion-easing-out-emphasized, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+@keyframes subIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+.splash-sub {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--text-dim);
+  margin: 0 0 1.25rem;
+}
+
+/* Hairline progress bar */
+.splash-progress {
+  width: 56px;
+  height: 1px;
+  background: var(--border-light);
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+}
+
+.splash-progress-bar {
+  position: absolute;
+  inset: 0;
+  background: var(--primary-500);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: progressFill 4.7s 0.3s var(--motion-easing-out-emphasized, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+@keyframes progressFill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}

@@ -1,0 +1,184 @@
+/* Resection control panel — matches the Lattice viewer toolbar. */
+
+.resection-panel {
+  position: absolute;
+  top: 60px;
+  right: 12px;
+  z-index: 12;
+  width: 240px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  color: var(--text-main);
+  font-size: 0.75rem;
+}
+
+.resection-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--text-main);
+}
+
+.resection-panel__header-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resection-panel__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resection-panel__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.resection-panel__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.resection-panel__mode {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--text-main) 5%, transparent);
+  border-radius: 8px;
+}
+
+.resection-panel__mode-btn {
+  flex: 1;
+  padding: 5px 8px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-dim);
+  transition: background 0.15s, color 0.15s;
+}
+
+.resection-panel__mode-btn:hover:not(.is-active) {
+  background: color-mix(in srgb, var(--text-main) 6%, transparent);
+  color: var(--text-main);
+}
+
+.resection-panel__mode-btn.is-active {
+  background: var(--surface-1, var(--bg-panel));
+  color: var(--primary-text);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text-main) 10%, transparent);
+}
+
+.resection-panel__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.resection-panel__actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.resection-panel__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--text-main) 8%, transparent);
+}
+
+.resection-panel__status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--slate-300);
+  margin-right: 4px;
+}
+.resection-panel__status-dot.is-active {
+  background: var(--primary-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-accent) 18%, transparent);
+}
+
+.resection-panel__slider {
+  width: 100%;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: color-mix(in srgb, var(--text-main) 12%, transparent);
+  outline: none;
+  border-radius: 2px;
+  border: none;
+  cursor: pointer;
+  accent-color: var(--primary-accent);
+}
+.resection-panel__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--primary-accent);
+  cursor: pointer;
+  border-radius: 50%;
+  border: 2px solid var(--text-inverse);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-main) 20%, transparent);
+  transition: transform 0.12s;
+}
+.resection-panel__slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+.resection-panel__slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--primary-accent);
+  cursor: pointer;
+  border-radius: 50%;
+  border: 2px solid var(--text-inverse);
+}
+
+.resection-panel.is-disabled {
+  opacity: 0.7;
+  pointer-events: auto;
+}
+
+/* 3D brush cursor — floats above the canvas, follows the mouse while
+   resection mode is active. Sized to the projected brush diameter so it
+   tracks the real on-screen footprint as the user rotates/zooms. */
+.resection-brush-cursor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 11;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid color-mix(in srgb, var(--primary-500) 85%, transparent);
+  background: radial-gradient(
+    circle at 35% 35%,
+    color-mix(in srgb, var(--primary-500) 28%, transparent),
+    color-mix(in srgb, var(--primary-500) 10%, transparent) 60%,
+    color-mix(in srgb, var(--primary-500) 4%, transparent) 100%
+  );
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--primary-500) 35%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--text-on-ink) 45%, transparent);
+  mix-blend-mode: screen;
+}

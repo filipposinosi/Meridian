@@ -1,0 +1,118 @@
+/* LesionRiskPanel — compact tract-proximity table */
+
+.lrp-loading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 8px 0;
+}
+
+.lrp-empty {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 8px 0;
+}
+
+.lrp-error {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.lrp-retry {
+  margin-left: auto;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: var(--font-semibold, 600);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lrp-warn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--warn);
+}
+
+.lrp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.lrp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 88px;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.lrp-row:last-of-type { border-bottom: none; }
+
+.lrp-row.is-hit .lrp-name { color: var(--danger); }
+.lrp-row.is-hit .lrp-bar-fill { background: var(--danger); }
+
+.lrp-name {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lrp-bar {
+  height: 4px;
+  background: var(--surface-2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.lrp-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--warn);
+  border-radius: 2px;
+  transform-origin: left;
+  transition: transform 0.2s ease-out;
+}
+
+.lrp-dist {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  text-align: right;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: flex-end;
+}
+
+.lrp-row.is-hit .lrp-dist {
+  color: var(--danger);
+}
+
+.lrp-footer {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+  padding-top: 4px;
+}

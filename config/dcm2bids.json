@@ -1,0 +1,102 @@
+{
+  "descriptions": [
+    {
+      "datatype": "dwi",
+      "suffix": "dwi",
+      "criteria": {
+        "SeriesDescription": "*DTI*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1c",
+      "criteria": {
+        "SeriesDescription": "*gad*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1c",
+      "criteria": {
+        "SeriesDescription": "*Gd*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1c",
+      "criteria": {
+        "SeriesDescription": "*contrast*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1c",
+      "criteria": {
+        "SeriesDescription": "*post*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": {
+        "SeriesDescription": "*MPRAGE*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": {
+        "SeriesDescription": "*T1W*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": {
+        "SeriesDescription": "*T1w*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": {
+        "SeriesDescription": "*SPGR*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": {
+        "SeriesDescription": "*BRAVO*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T1w",
+      "criteria": {
+        "SeriesDescription": "*T1*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "FLAIR",
+      "criteria": {
+        "SeriesDescription": "*FLAIR*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T2w",
+      "criteria": {
+        "SeriesDescription": "*T2*"
+      }
+    },
+    {
+      "datatype": "anat",
+      "suffix": "T2w",
+      "criteria": {
+        "SeriesDescription": "*TSE*"
+      }
+    }
+  ]
+}

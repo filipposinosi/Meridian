@@ -1,0 +1,447 @@
+name: Release
+
+# Cut a release by pushing a tag vX.Y.Z (must equal frontend/package.json version):
+#   git tag v0.4.0 && git push origin v0.4.0
+# Dry-run pipeline (tests → build → smoke-test, no release):
+#   gh workflow run release.yml --ref <branch>
+# Pipeline: verify -> tests -> build -> smoke-test on every supported OS -> published release (tag push only).
+#
+# Pipeline publishes the release (not a draft) so electron-updater sees it.
+# macOS builds are ad-hoc signed (no Developer ID): updates are announced in-app,
+# Linux AppImage/deb update in place.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Stage installers in an unpublished release and smoke-test those assets
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PY_CACHE_DIR: ${{ github.workspace }}/.pbs-cache
+
+jobs:
+  verify-version:
+    name: Verify tag matches package.json
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare versions
+        run: |
+          pkg="$(node -p "require('./frontend/package.json').version")"
+          py="$(grep -m1 '^version' backend/pyproject.toml | sed -E 's/.*"(.*)".*/\1/')"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="${GITHUB_REF_NAME#v}"
+            echo "tag=$tag package.json=$pkg pyproject=$py"
+            [ "$tag" = "$pkg" ] || { echo "::error::Tag v$tag does not match frontend/package.json version $pkg"; exit 1; }
+            [ "$tag" = "$py" ] || { echo "::error::Tag v$tag does not match backend/pyproject.toml version $py"; exit 1; }
+          else
+            echo "Dispatch run: skipping tag check, verifying frontend==backend"
+            echo "package.json=$pkg pyproject=$py"
+            [ "$pkg" = "$py" ] || { echo "::error::frontend/package.json $pkg does not match backend/pyproject.toml $py"; exit 1; }
+          fi
+
+  test-backend:
+    name: Backend tests, ruff, mypy
+    needs: verify-version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Install
+        working-directory: backend
+        run: |
+          pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: pytest
+        working-directory: backend
+        run: python -m pytest tests/ -q --tb=short --cov=app --cov-report=json:coverage.json
+      - name: Coverage floor
+        working-directory: backend
+        run: python ../scripts/check_coverage_floor.py coverage.json .coverage-floor
+      - name: ruff
+        working-directory: backend
+        run: ruff check app/ tests/
+      - name: mypy
+        working-directory: backend
+        run: mypy
+
+  test-frontend:
+    name: Frontend tsc, unit tests, build
+    needs: verify-version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+      - name: tsc
+        working-directory: frontend
+        run: npx tsc --noEmit
+      - name: Check localization keys
+        working-directory: frontend
+        run: npm run check:locales
+      - name: Unit tests
+        working-directory: frontend
+        run: npm run test:desktop
+      - name: Vitest with coverage
+        working-directory: frontend
+        run: npm run test:coverage
+      - name: Coverage floor
+        working-directory: frontend
+        run: python3 ../scripts/check_coverage_floor.py coverage/coverage-summary.json .coverage-floor
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+  prepare:
+    name: Prepare package destination
+    needs: [test-backend, test-frontend]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+        if: inputs.draft
+      - id: release
+        if: inputs.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./frontend/package.json').version")"
+          if gh release view "$tag" --json isDraft,targetCommitish > "$RUNNER_TEMP/release.json"; then
+            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' "$RUNNER_TEMP/release.json"
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Meridian $tag" --notes "Test build. Check the Release workflow before installing."
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - if: ${{ !inputs.draft }}
+        run: echo "Using Actions artifacts"
+
+  build-mac:
+    name: Build macOS arm64 (dmg + zip)
+    needs: prepare
+    permissions:
+      contents: write
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+      - name: Build web UI
+        working-directory: frontend
+        run: npm run build
+      - name: Package (ad-hoc signed, no Developer ID)
+        working-directory: frontend
+        run: npx electron-builder --mac dmg zip --arm64 --publish never -c.mac.identity=-
+      - name: Stage draft assets
+        if: inputs.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release upload "$TAG" frontend/release/*.{dmg,zip,blockmap} frontend/release/latest-mac.yml --clobber
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.draft }}
+        with:
+          name: pkg-macos
+          path: |
+            frontend/release/*.dmg
+            frontend/release/*.zip
+            frontend/release/*.blockmap
+            frontend/release/latest-mac.yml
+          if-no-files-found: error
+
+  build-linux:
+    name: Build Linux x64 (deb + AppImage)
+    needs: prepare
+    permissions:
+      contents: write
+    # ubuntu-22.04 gives the oldest supported glibc baseline.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+      - name: Build web UI
+        working-directory: frontend
+        run: npm run build
+      - name: Package
+        working-directory: frontend
+        run: npx electron-builder --linux deb AppImage --x64 --publish never
+      - name: Stage draft assets
+        if: inputs.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release upload "$TAG" frontend/release/*.{deb,AppImage} frontend/release/latest-linux.yml --clobber
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.draft }}
+        with:
+          name: pkg-linux
+          path: |
+            frontend/release/*.deb
+            frontend/release/*.AppImage
+            frontend/release/latest-linux.yml
+          if-no-files-found: error
+
+  build-offline:
+    name: Offline bundle (${{ matrix.platform }}-${{ matrix.arch }})
+    needs: prepare
+    permissions:
+      contents: write
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, platform: darwin, arch: arm64, artifact: offline-macos-arm64 }
+          - { os: ubuntu-22.04, platform: linux, arch: x64, artifact: offline-linux-x64 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build offline bundle (pinned Python + core wheels + the dicom extra)
+        run: |
+          set -euo pipefail
+          eval "$(node -e "
+            const s = require('./frontend/electron/setup-runtime.cjs');
+            const a = s.assetName('${{ matrix.platform }}', '${{ matrix.arch }}');
+            console.log([
+              'ASSET=' + a, 'SHA=' + s.PBS_SHA256[a], 'CPY=' + s.CPYTHON_VERSION,
+              'URL=' + s.PBS_BASE_URL + '/' + s.PBS_RELEASE + '/' + a.replace('+', '%2B'),
+              'VERSION=' + require('./frontend/package.json').version,
+            ].join('\n'));
+          ")"
+          out="$RUNNER_TEMP/bundle"; mkdir -p "$out/wheels" "$RUNNER_TEMP/py"
+          curl -fsSL --retry 3 -o "$out/$ASSET" "$URL"
+          echo "$SHA  $out/$ASSET" > "$RUNNER_TEMP/sha"; shasum -a 256 -c "$RUNNER_TEMP/sha"
+          tar -xzf "$out/$ASSET" -C "$RUNNER_TEMP/py"
+          py="$RUNNER_TEMP/py/python/bin/python3"
+          "$py" -m pip wheel "./backend[dicom]" -w "$out/wheels" "setuptools>=77" wheel
+          node -e "require('fs').writeFileSync(process.argv[1], JSON.stringify({schema:1, version:process.argv[2], platform:'${{ matrix.platform }}', arch:'${{ matrix.arch }}', asset:process.argv[3], cpython:process.argv[4], extras:['dicom']}, null, 2))" "$out/manifest.json" "$VERSION" "$ASSET" "$CPY"
+          mkdir -p dist
+          tar -czf "dist/meridian-offline-$VERSION-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz" -C "$out" .
+          ls -lh dist
+      - name: Stage draft assets
+        if: inputs.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release upload "$TAG" dist/meridian-offline-*.tar.gz --clobber
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.draft }}
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/meridian-offline-*.tar.gz
+          if-no-files-found: error
+
+  smoke-mac:
+    name: Smoke macOS (${{ matrix.os }})
+    needs: [build-mac, build-offline, prepare]
+    permissions:
+      contents: write
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Apple Silicon runners only (macos-13 is Intel and unsupported).
+        # macOS 27 has no macos-27 label yet; GitHub serves it as the xcode-27 image.
+        os: [macos-15, macos-26, xcode-27]
+    steps:
+      - name: Fetch installers from draft
+        if: inputs.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D pkg -p "*.dmg"
+          if [[ "${{ matrix.os == 'macos-15' }}" == true ]]; then
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D offline -p "meridian-offline-*-darwin-arm64.tar.gz"
+          fi
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.draft }}
+        with:
+          name: pkg-macos
+          path: pkg
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.draft && matrix.os == 'macos-15' }}
+        with:
+          name: offline-macos-arm64
+          path: offline
+      - name: Cache python-build-standalone
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PY_CACHE_DIR }}
+          key: pbs-darwin-arm64-${{ github.run_id }}
+          restore-keys: pbs-darwin-arm64-
+      - name: Install from dmg and smoke test
+        env:
+          MERIDIAN_DOWNLOAD_CACHE: ${{ env.PY_CACHE_DIR }}
+        run: |
+          set -euo pipefail
+          dmg="$(find pkg -name '*.dmg' | head -1)"
+          hdiutil attach "$dmg" -nobrowse -mountpoint /tmp/meridian-dmg
+          cp -R /tmp/meridian-dmg/Meridian.app /Applications/
+          hdiutil detach /tmp/meridian-dmg
+          xattr -dr com.apple.quarantine /Applications/Meridian.app || true
+          codesign --verify --deep --strict /Applications/Meridian.app
+          /Applications/Meridian.app/Contents/MacOS/Meridian --smoke-test
+      - name: Offline smoke (no download, pip --no-index)
+        if: matrix.os == 'macos-15'
+        run: |
+          set -euo pipefail
+          # No MERIDIAN_DOWNLOAD_CACHE: the bundle must be the only source.
+          MERIDIAN_OFFLINE_BUNDLE="$(find "$PWD/offline" -name 'meridian-offline-*.tar.gz' -print -quit)" \
+            /Applications/Meridian.app/Contents/MacOS/Meridian --smoke-test 2>&1 | tee offline-smoke.log
+          grep -q "offline provisioning ok" offline-smoke.log
+          grep -q "SMOKE TEST PASSED" offline-smoke.log
+
+  smoke-linux:
+    name: Smoke Linux (${{ matrix.os }}, ${{ matrix.kind }})
+    needs: [build-linux, build-offline, prepare]
+    permissions:
+      contents: write
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+        kind: [deb, appimage]
+    steps:
+      - name: Fetch installers from draft
+        if: inputs.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D pkg -p "*.deb" -p "*.AppImage"
+          if [[ "${{ matrix.kind == 'deb' }}" == true ]]; then
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D offline -p "meridian-offline-*-linux-x64.tar.gz"
+          fi
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.draft }}
+        with:
+          name: pkg-linux
+          path: pkg
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.draft && matrix.kind == 'deb' }}
+        with:
+          name: offline-linux-x64
+          path: offline
+      - name: Cache python-build-standalone
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PY_CACHE_DIR }}
+          key: pbs-linux-x64-${{ github.run_id }}
+          restore-keys: pbs-linux-x64-
+      - name: Install xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Smoke test .deb
+        if: matrix.kind == 'deb'
+        env:
+          MERIDIAN_DOWNLOAD_CACHE: ${{ env.PY_CACHE_DIR }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y ./pkg/*.deb
+          xvfb-run -a meridian --smoke-test
+      - name: Offline smoke .deb (no download, pip --no-index)
+        if: matrix.kind == 'deb'
+        run: |
+          set -euo pipefail
+          MERIDIAN_OFFLINE_BUNDLE="$(find "$PWD/offline" -name 'meridian-offline-*.tar.gz' -print -quit)" \
+            xvfb-run -a meridian --smoke-test 2>&1 | tee offline-smoke.log
+          grep -q "offline provisioning ok" offline-smoke.log
+          grep -q "SMOKE TEST PASSED" offline-smoke.log
+      - name: Smoke test AppImage
+        if: matrix.kind == 'appimage'
+        env:
+          MERIDIAN_DOWNLOAD_CACHE: ${{ env.PY_CACHE_DIR }}
+        run: |
+          set -euo pipefail
+          chmod +x pkg/*.AppImage
+          # --appimage-extract-and-run avoids needing FUSE; --no-sandbox because
+          # AppImages cannot ship a setuid chrome-sandbox (and Ubuntu 24.04
+          # restricts unprivileged user namespaces).
+          xvfb-run -a pkg/*.AppImage --appimage-extract-and-run --no-sandbox --smoke-test
+
+  draft-release:
+    name: Publish GitHub Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [smoke-mac, smoke-linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - run: ls -la artifacts
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          draft: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/*.dmg
+            artifacts/*.zip
+            artifacts/*.deb
+            artifacts/*.AppImage
+            artifacts/meridian-offline-*.tar.gz
+            artifacts/*.blockmap
+            artifacts/latest-mac.yml
+            artifacts/latest-linux.yml

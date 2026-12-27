@@ -1,0 +1,257 @@
+/*
+ * Lattice Subjects page — header, filter bar, batch action, editorial table.
+ */
+.lat-subjects {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.lat-subjects .lat-page-header__eyebrow { margin-bottom: 12px; }
+
+/* ── Filter bar ───────────────────────────────────────────────────── */
+.lat-filter-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.lat-search {
+  flex: 1;
+  max-width: 320px;
+  min-width: 220px;
+  position: relative;
+}
+.lat-search__icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+  pointer-events: none;
+}
+.lat-search__input {
+  width: 100%;
+  padding: 8px 11px 8px 32px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  color: var(--text-main);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.lat-search__input:focus {
+  border-color: var(--primary-500);
+  box-shadow: var(--ring-primary);
+}
+
+/* ── Status pill group ────────────────────────────────────────────── */
+.lat-pill-group {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 2px;
+  background: var(--bg-panel);
+}
+.lat-pill {
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-dim);
+  letter-spacing: -0.005em;
+  transition: background 120ms ease, color 120ms ease;
+}
+.lat-pill:hover { color: var(--text-main); }
+.lat-pill.is-active {
+  background: var(--accent-soft-2);
+  color: var(--primary-700);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary-500) 35%, transparent);
+}
+
+.lat-sort-group {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+/* ── Batch action bar ─────────────────────────────────────────────── */
+/* ── Batch actions (header, while subjects are selected) ─────────── */
+.lat-batch-actions { align-items: center; }
+
+.lat-run-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 6px 0 14px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text-inverse);
+  background: var(--primary-500);
+  border: 1px solid var(--primary-600);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--text-inverse) 18%, transparent),
+    0 1px 2px color-mix(in oklab, var(--primary-700) 25%, transparent),
+    0 6px 16px -8px color-mix(in oklab, var(--primary-500) 55%, transparent);
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-fast) var(--motion-easing-out),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-out),
+    transform var(--motion-duration-fast) var(--motion-easing-out);
+}
+.lat-run-btn:hover {
+  background: var(--primary-600);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--text-inverse) 18%, transparent),
+    0 1px 2px color-mix(in oklab, var(--primary-700) 25%, transparent),
+    0 10px 22px -10px color-mix(in oklab, var(--primary-500) 70%, transparent);
+}
+.lat-run-btn:active { transform: translateY(0); background: var(--primary-700); }
+.lat-run-btn:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+.lat-run-btn__count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--text-inverse) 20%, transparent);
+}
+
+/* ── Editorial table ──────────────────────────────────────────────── */
+.lat-table {
+  border: 1px solid var(--border-main);
+  background: var(--bg-panel);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.lat-table__head,
+.lat-table__row {
+  display: grid;
+  grid-template-columns: 32px 32px minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 1fr) 24px;
+  gap: 12px;
+  padding: 10px 16px;
+  align-items: center;
+}
+
+.lat-table__head {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-main);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+.lat-table__head input[type="checkbox"] { accent-color: var(--primary-500); }
+
+.lat-table__row {
+  border-bottom: 1px solid var(--border-main);
+  cursor: pointer;
+  background: transparent;
+  transition: background 120ms ease;
+  font-family: var(--font-sans);
+}
+.lat-table__row:last-child { border-bottom: none; }
+.lat-table__row:hover { background: var(--surface-2); }
+.lat-table__row[role="button"]:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: -2px;
+}
+.lat-table__row.is-batch-selected { background: var(--accent-soft); }
+.lat-table__row.is-current {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--primary-text);
+}
+.lat-table__row input[type="checkbox"] { accent-color: var(--primary-500); }
+
+.lat-table__id { min-width: 0; }
+.lat-table__id-main {
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.005em;
+}
+
+.lat-table__pipeline {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lat-table__modified {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.lat-table__chev {
+  color: var(--text-dim);
+  justify-self: end;
+}
+
+.lat-table__empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-dim);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.lat-table__footer {
+  font-size: 11px;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+/* ── lat-link reused on the batch bar ─────────────────────────────── */
+.lat-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--primary-text);
+  cursor: pointer;
+  letter-spacing: -0.005em;
+}
+.lat-link:hover { text-decoration: underline; }
+.lat-link--muted { color: var(--text-dim); }
+.lat-link--muted:hover { color: var(--text-main); }
+
+@media (max-width: 900px) {
+  .lat-table__head,
+  .lat-table__row {
+    grid-template-columns: 32px 32px minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr) 24px;
+  }
+  .lat-table__pipeline { display: none; }
+}

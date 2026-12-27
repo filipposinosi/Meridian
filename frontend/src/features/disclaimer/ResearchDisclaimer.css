@@ -1,0 +1,16 @@
+.rd { display: flex; flex-direction: column; gap: var(--space-4, 16px); max-width: 62ch; }
+.rd-lead { display: flex; align-items: flex-start; gap: 12px; }
+.rd-lead__icon { flex: none; color: var(--warn); margin-top: 1px; }
+.rd-lead p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-main); }
+.rd-points { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--text-dim); }
+.rd-ack {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px; cursor: pointer;
+  border: 1px solid var(--border-main); border-radius: var(--radius-sm, 4px); background: var(--surface-2);
+  font-size: 13px; line-height: 1.45; color: var(--text-main);
+}
+.rd-ack input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--primary-500); flex: none; }
+.rd-ack:has(input:checked) { border-color: var(--primary-text); background: var(--accent-soft); }
+.rd-ack input:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; }
+.rd-err { margin: 0; font-size: 12px; color: var(--danger); }
+.rd-footer { display: flex; align-items: center; gap: 8px; width: 100%; }
+.rd-footer__spacer { flex: 1; }

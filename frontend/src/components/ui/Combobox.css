@@ -1,0 +1,97 @@
+.lat-combobox {
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+.lat-combobox:focus-within {
+  z-index: 8000;
+}
+
+.lat-combobox__field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.lat-combobox__field:focus-within {
+  border-color: var(--primary-text);
+  box-shadow: var(--ring-primary);
+}
+.lat-combobox__field.is-disabled { opacity: 0.55; background: var(--surface-2); cursor: not-allowed; pointer-events: none; }
+
+.lat-combobox__icon { color: var(--text-light); flex-shrink: 0; }
+
+.lat-combobox__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--text-main);
+  padding: 0.4rem 0;
+}
+.lat-combobox__input::placeholder { color: var(--text-light); }
+
+.lat-combobox__menu {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.lat-combobox__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-main);
+}
+.lat-combobox__item.is-active { background: var(--accent-soft); }
+.lat-combobox__item.is-variant {
+  padding-left: 0.85rem;
+  opacity: 0.92;
+}
+.lat-combobox__variant-icon {
+  color: var(--text-light);
+  flex-shrink: 0;
+  margin-right: -2px;
+}
+
+.lat-combobox__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.lat-combobox__label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lat-combobox__meta {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+.lat-combobox__empty {
+  padding: 0.6rem 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-style: italic;
+  text-align: center;
+}

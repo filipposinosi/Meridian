@@ -1,0 +1,2170 @@
+{
+  "count": 116,
+  "routes": [
+    {
+      "handler": "cross_subject_connectivity_measures",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "CrossSubjectConnectivityRequest"
+        }
+      ],
+      "path": "/api/connectivity/cross-subject/measures",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "cross_subject_connectivity_options",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "subjects",
+          "type": "Optional[str]"
+        }
+      ],
+      "path": "/api/connectivity/cross-subject/options",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "start_convert",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "DicomConversionRequest"
+        }
+      ],
+      "path": "/api/convert/start",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "conversion_status",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "conv_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/convert/{conv_id}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "finalize_conversion_route",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "path",
+          "name": "conv_id",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "FinalizeConversionRequest"
+        }
+      ],
+      "path": "/api/convert/{conv_id}/finalize",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "conversion_logs",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "conv_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/convert/{conv_id}/logs",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "conversion_scans",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "conv_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/convert/{conv_id}/scans",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_dependencies",
+      "method": "GET",
+      "params": [],
+      "path": "/api/dependencies",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "start_docker",
+      "method": "POST",
+      "params": [],
+      "path": "/api/dependencies/docker/start",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "install_dependency",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "InstallRequest"
+        }
+      ],
+      "path": "/api/dependencies/install",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_dependency_status",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "dep_key",
+          "type": "str"
+        }
+      ],
+      "path": "/api/dependencies/{dep_key}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_install_status",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "dep_key",
+          "type": "str"
+        }
+      ],
+      "path": "/api/dependencies/{dep_key}/status",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "stream_install_status",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "dep_key",
+          "type": "str"
+        }
+      ],
+      "path": "/api/dependencies/{dep_key}/stream",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "uninstall_dependency_route",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "path",
+          "name": "dep_key",
+          "type": "str"
+        }
+      ],
+      "path": "/api/dependencies/{dep_key}/uninstall",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "open_dsi_studio",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "OpenDSIStudioRequest"
+        }
+      ],
+      "path": "/api/dsi-studio/open",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "health",
+      "method": "GET",
+      "params": [],
+      "path": "/api/health",
+      "response_model": "dict[str, str]",
+      "status_code": null
+    },
+    {
+      "handler": "get_library",
+      "method": "GET",
+      "params": [],
+      "path": "/api/library",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "select_library",
+      "method": "PUT",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "LibrarySelection"
+        }
+      ],
+      "path": "/api/library",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "menu",
+      "method": "GET",
+      "params": [],
+      "path": "/api/menu",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "module_options",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "module",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "subject_id",
+          "type": "Optional[str]"
+        }
+      ],
+      "path": "/api/module/{module}/options",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "module_options_multi_subject",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "module",
+          "type": "str"
+        }
+      ],
+      "path": "/api/module/{module}/options-multi-subject",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "multi_subject_run",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "MultiSubjectRunRequest"
+        }
+      ],
+      "path": "/api/multi-run",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "list_patients",
+      "method": "GET",
+      "params": [],
+      "path": "/api/patients",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "create_patient",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "CreatePatientRequest"
+        }
+      ],
+      "path": "/api/patients",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "auto_create_or_append",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "AutoCreateOrAppendRequest"
+        }
+      ],
+      "path": "/api/patients/auto-create-or-append",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "delete_patient",
+      "method": "DELETE",
+      "params": [
+        {
+          "kind": "path",
+          "name": "patient_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/patients/{patient_id}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_patient",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "patient_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/patients/{patient_id}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "longitudinal_connectivity",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "atlas",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "method",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "patient_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/patients/{patient_id}/longitudinal/connectivity",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "longitudinal_summary",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "patient_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/patients/{patient_id}/longitudinal/summary",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "longitudinal_tractometry",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "metric",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "n_points",
+          "type": "int"
+        },
+        {
+          "kind": "path",
+          "name": "patient_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "tract",
+          "type": "str"
+        }
+      ],
+      "path": "/api/patients/{patient_id}/longitudinal/tractometry",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "longitudinal_volumes",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "patient_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/patients/{patient_id}/longitudinal/volumes",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "modify_timepoints",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "path",
+          "name": "patient_id",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "ModifyTimepointRequest"
+        }
+      ],
+      "path": "/api/patients/{patient_id}/timepoints",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "list_pipelines",
+      "method": "GET",
+      "params": [],
+      "path": "/api/pipelines",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "save_pipeline",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "PipelineRequest"
+        }
+      ],
+      "path": "/api/pipelines",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "delete_pipeline",
+      "method": "DELETE",
+      "params": [
+        {
+          "kind": "path",
+          "name": "pipeline_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/pipelines/{pipeline_id}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "update_pipeline",
+      "method": "PUT",
+      "params": [
+        {
+          "kind": "path",
+          "name": "pipeline_id",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "PipelineRequest"
+        }
+      ],
+      "path": "/api/pipelines/{pipeline_id}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "set_default_pipeline",
+      "method": "PUT",
+      "params": [
+        {
+          "kind": "path",
+          "name": "pipeline_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/pipelines/{pipeline_id}/set-default",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "run",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "StartRunRequest"
+        }
+      ],
+      "path": "/api/run",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "run_status",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "run_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/run/{run_id}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "run_cancel",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "path",
+          "name": "run_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/run/{run_id}/cancel",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "stream_logs",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "run_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/run/{run_id}/logs",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "run_module_skip",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "path",
+          "name": "module_name",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "run_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/run/{run_id}/module/{module_name}/skip",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "active_runs",
+      "method": "GET",
+      "params": [],
+      "path": "/api/runs/active",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "runs_history",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "limit",
+          "type": "int"
+        }
+      ],
+      "path": "/api/runs/history",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "run_status_batch",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "RunStatusBatchRequest"
+        }
+      ],
+      "path": "/api/runs/status",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "stream_runs",
+      "method": "GET",
+      "params": [],
+      "path": "/api/runs/stream",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_settings",
+      "method": "GET",
+      "params": [],
+      "path": "/api/settings",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "update_settings",
+      "method": "PUT",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "SettingsUpdate"
+        }
+      ],
+      "path": "/api/settings",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "update_settings_batch",
+      "method": "PUT",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "dict"
+        }
+      ],
+      "path": "/api/settings/batch",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "freesurfer_license_status",
+      "method": "GET",
+      "params": [],
+      "path": "/api/settings/freesurfer-license",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_settings_category",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "category",
+          "type": "str"
+        }
+      ],
+      "path": "/api/settings/{category}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "storage_purge",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "StoragePurgeRequest"
+        }
+      ],
+      "path": "/api/storage/purge",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "storage_usage",
+      "method": "GET",
+      "params": [],
+      "path": "/api/storage/usage",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "subjects",
+      "method": "GET",
+      "params": [],
+      "path": "/api/subjects",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "aseg_without_label24",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/aseg-without-label24",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "cleanup_session_temps",
+      "method": "DELETE",
+      "params": [
+        {
+          "kind": "query",
+          "name": "session_id",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/cleanup-session-temps",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_clinical",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/clinical",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "put_clinical",
+      "method": "PUT",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "ClinicalRequest"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/clinical",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "connectivity_atlases",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/connectivity/atlases",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "connectivity_matrix",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "atlas",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "hemisphere",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "method",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "network_type",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "scalar",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/connectivity/matrix",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "connectivity_matrix_from_tractogram",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "atlas",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "hemisphere",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "method",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "network_type",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "scalar",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/connectivity/matrix/from-tractogram",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "connectivity_measures",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "atlas",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "avg_node_wise",
+          "type": "bool"
+        },
+        {
+          "kind": "query",
+          "name": "hemisphere",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "method",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "network_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "network_type",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "scalar",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/connectivity/measures",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_microstructure_scalars",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/connectivity/microstructure-scalars",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "create_microstructure_scalars",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/connectivity/microstructure-scalars/create",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "delete_roi",
+      "method": "DELETE",
+      "params": [
+        {
+          "kind": "query",
+          "name": "group_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "roi_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "tract_name",
+          "type": "Optional[str]"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/delete-roi",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "delete_tract",
+      "method": "DELETE",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "tract_path",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/delete-tract",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "create_export_scene_job",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "SceneExportRequest"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/export-scene/jobs",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_export_scene_job",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "export_id",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/export-scene/jobs/{export_id}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "cancel_export_scene_job",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "path",
+          "name": "export_id",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/export-scene/jobs/{export_id}/cancel",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "download_export_scene_job",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "export_id",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/export-scene/jobs/{export_id}/download",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "filter_tract",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "FilterTractRequest"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/filter-tract",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "import_files",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "body",
+          "type": "ImportBody"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/import-files",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "import_upload",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "files",
+          "type": "list[fastapi.datastructures.UploadFile]"
+        },
+        {
+          "kind": "body",
+          "name": "kind",
+          "type": "Literal[layer, tract, mesh, dicom]"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/import-upload",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "imported_mesh",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/imported-mesh",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "lesion_volume",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/lesion-volume",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "live_registration",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "LiveRegistrationRequest"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/live-registration",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "live_registration_cancel",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "path",
+          "name": "job_id",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/live-registration/{job_id}/cancel",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "live_registration_events",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "job_id",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/live-registration/{job_id}/events",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "mask_connectivity_matrix",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "atlas",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "hemisphere",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "mask_path",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "method",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "network_type",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "scalar",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/mask-connectivity/matrix",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "mask_tract_impact",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "mask_path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/mask-tract-impact",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "network_streamlines",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "atlas_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "debug",
+          "type": "bool"
+        },
+        {
+          "kind": "query",
+          "name": "network_name",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_type",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/network-streamlines",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "delete_nifti_file",
+      "method": "DELETE",
+      "params": [
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/nifti-file",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "nifti_file",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/nifti-file",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "nifti_mesh",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "fill",
+          "type": "Optional[int]"
+        },
+        {
+          "kind": "query",
+          "name": "iso",
+          "type": "Optional[float]"
+        },
+        {
+          "kind": "query",
+          "name": "label",
+          "type": "Optional[int]"
+        },
+        {
+          "kind": "query",
+          "name": "labels",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "largest",
+          "type": "Optional[int]"
+        },
+        {
+          "kind": "query",
+          "name": "mode",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "reduce",
+          "type": "Optional[float]"
+        },
+        {
+          "kind": "query",
+          "name": "smooth",
+          "type": "Optional[int]"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/nifti-mesh",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "nifti_nonzero",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/nifti-nonzero",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "nifti_tree",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/nifti-tree",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "parcellation_atlases",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/parcellation-atlases",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "parcellation_network",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "dseg_path",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_name",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_type",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/parcellation-network",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "parcellation_network_mesh",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "dseg_path",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_name",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_type",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/parcellation-network-mesh",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "register_file_endpoint",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "RegisterFileRequest"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/register-file",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "rename_roi",
+      "method": "PUT",
+      "params": [
+        {
+          "kind": "query",
+          "name": "group_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "new_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "old_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "tract_name",
+          "type": "Optional[str]"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/rename-roi",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "rename_tract",
+      "method": "PUT",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "RenameTractRequest"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/rename-tract",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "list_resection_plans",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/resection-plans",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "delete_resection_plan",
+      "method": "DELETE",
+      "params": [
+        {
+          "kind": "path",
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/resection-plans/{name}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "resection_plan_connectivity_matrix",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "atlas",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "hemisphere",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "method",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "network_name",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "network_type",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "query",
+          "name": "scalar",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/resection-plans/{name}/connectivity/matrix",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_resection_plan_history",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/resection-plans/{name}/history",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "get_resection_plan_mask_ras",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/resection-plans/{name}/mask-ras",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "resection_plan_tract_impact",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/resection-plans/{name}/tract-impact",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "reveal_file",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/reveal-file",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "save_resection_plan",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "draw_dims",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "history",
+          "type": "fastapi.datastructures.UploadFile"
+        },
+        {
+          "kind": "body",
+          "name": "mask",
+          "type": "fastapi.datastructures.UploadFile"
+        },
+        {
+          "kind": "body",
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "ref_volume",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/save-resection-plan",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "save_roi",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "draw_dims",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "file",
+          "type": "fastapi.datastructures.UploadFile"
+        },
+        {
+          "kind": "body",
+          "name": "group_name",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "label_name",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "label_value",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "preserve_space",
+          "type": "bool"
+        },
+        {
+          "kind": "body",
+          "name": "ref_volume",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "source_space",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        },
+        {
+          "kind": "body",
+          "name": "tract_name",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/save-roi",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "save_tract",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "file",
+          "type": "fastapi.datastructures.UploadFile"
+        },
+        {
+          "kind": "body",
+          "name": "overwrite_path",
+          "type": "Optional[str]"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/save-tract",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "segmentation_stats",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "top",
+          "type": "int"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/segmentation-stats",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "skin_mesh",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/skin-mesh",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "skullstrip_file",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "SkullStripRequest"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/skullstrip-file",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "skullstrip_job",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "job_id",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/skullstrip-jobs/{job_id}",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "split_lesion",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "query",
+          "name": "path",
+          "type": "str"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/split-lesion",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "subject_tract_files",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/tract-files",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "tract_lesion_distance",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "tract",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/tract-lesion-distance",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "tract_profile",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "metric",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "n_labels",
+          "type": "int"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "tract",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/tract-profile",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "tractometry",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "metric",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "n_points",
+          "type": "int"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        },
+        {
+          "kind": "query",
+          "name": "tract",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/tractometry",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "warp_to_mni",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "WarpToMniRequest"
+        },
+        {
+          "kind": "path",
+          "name": "subject_id",
+          "type": "str"
+        }
+      ],
+      "path": "/api/subjects/{subject_id}/warp-to-mni",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "system_dependencies",
+      "method": "GET",
+      "params": [],
+      "path": "/api/system/dependencies",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "list_cross_subject_tracts",
+      "method": "GET",
+      "params": [
+        {
+          "kind": "query",
+          "name": "min_subjects",
+          "type": "int"
+        }
+      ],
+      "path": "/api/tractometry/available-tracts",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "cross_subject_tractometry",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "CrossSubjectTractometryRequest"
+        }
+      ],
+      "path": "/api/tractometry/cross-subject",
+      "response_model": null,
+      "status_code": null
+    },
+    {
+      "handler": "cross_subject_profile",
+      "method": "POST",
+      "params": [
+        {
+          "kind": "body",
+          "name": "req",
+          "type": "CrossSubjectProfileRequest"
+        }
+      ],
+      "path": "/api/tractometry/cross-subject-profile",
+      "response_model": null,
+      "status_code": null
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+.connection-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg-panel));
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  margin: 0.5rem 1rem 0;
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+.connection-banner__text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-main);
+}
+
+.connection-banner__action {
+  flex-shrink: 0;
+  padding: 0.25rem 0.625rem;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.connection-banner__action:hover {
+  background: var(--danger-soft);
+}
+
+.connection-banner__action:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}

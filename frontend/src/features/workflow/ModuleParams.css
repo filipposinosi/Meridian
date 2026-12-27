@@ -1,0 +1,58 @@
+.mp-root { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.8125rem; container-type: inline-size; }
+.mp-toolbar { display: flex; justify-content: flex-end; }
+.mp-tier { display: flex; flex-direction: column; }
+.mp-group { display: flex; flex-direction: column; }
+.mp-group-title { font-size: 0.6875rem;color: var(--text-dim); margin: 0.5rem 0 0.125rem; }
+.mp-disclosure {
+  display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.375rem 0;
+  background: none; border: 0; border-top: 1px solid var(--border-main); color: var(--text-dim);
+  font: inherit; font-weight: var(--font-medium); cursor: pointer; text-align: left;
+}
+.mp-disclosure:hover { color: var(--text-main); }
+.mp-disclosure:focus-visible, .mp-reset:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; border-radius: var(--radius-xs); }
+.mp-count { margin-left: auto; color: var(--text-dim); }
+.mp-mono { font-family: var(--font-mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.mp-body { display: flex; flex-direction: column; padding-bottom: 0.25rem; }
+.mp-note { margin: 0 0 0.25rem; padding: 0.375rem 0.5rem; color: var(--warn-dark); background: var(--warn-soft); border-radius: var(--radius-sm); font-size: 0.75rem; }
+
+/* Field row: label (+ meta, help) left, compact control right. */
+.mp-field {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem;
+  min-height: 36px; padding: 0.375rem 0; border-top: 1px solid var(--border-main);
+}
+.mp-group > .mp-field:first-child, .mp-body > .mp-field:first-child { border-top: 0; }
+.mp-text { min-width: 0; }
+.mp-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.5rem; }
+.mp-label { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--text-main); font-weight: var(--font-medium); }
+.mp-dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--primary-500); flex: none; }
+.mp-meta { color: var(--text-dim); }
+.mp-reset { background: none; border: 0; padding: 0; font: inherit; font-size: 0.75rem; color: var(--primary-text); cursor: pointer; }
+.mp-reset:hover:not(:disabled) { color: var(--primary-hover); text-decoration: underline; }
+.mp-reset:disabled { color: var(--text-light); cursor: not-allowed; }
+.mp-help { margin: 0.125rem 0 0; color: var(--text-dim); font-size: 0.75rem; line-height: 1.4; }
+.mp-control { display: flex; justify-content: flex-end; min-width: 0; }
+
+.mp-root .mp-input, .mp-root .mp-select {
+  height: 28px; padding-block: 0; padding-inline: 0.5rem; font: inherit; font-size: 0.8125rem;
+  color: var(--text-main); background-color: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+}
+.mp-root .mp-input { width: 96px; font-family: var(--font-mono); text-align: right; }
+.mp-root .mp-select { width: auto; min-width: 96px; max-width: 220px; padding-inline-end: 1.75rem; background-position: right 0.375rem center; box-shadow: none; }
+.mp-root .mp-input:focus-visible, .mp-root .mp-select:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 1px; box-shadow: none; border-color: var(--border-strong); }
+.mp-input:disabled, .mp-select:disabled { opacity: 0.6; background: var(--surface-2); cursor: not-allowed; }
+
+/* Chips wrap on their own row under the label. */
+.mp-field--block { grid-template-columns: minmax(0, 1fr); row-gap: 0.375rem; }
+.mp-field--block .mp-control { justify-content: flex-start; }
+.mp-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.mp-chip { display: inline-flex; align-items: center; padding: 0.1875rem 0.5rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; font-size: 0.75rem; color: var(--text-dim); }
+.mp-chip.on { background: var(--accent-soft); border-color: var(--primary-300); color: var(--primary-700); }
+.mp-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.mp-chip:focus-within { outline: 2px solid var(--primary-500); outline-offset: 1px; }
+
+/* Narrow containers (workflow card): number/select drop under the label; toggles stay inline. */
+@container (max-width: 420px) {
+  .mp-field--side { grid-template-columns: minmax(0, 1fr); row-gap: 0.375rem; }
+  .mp-field--side .mp-control { justify-content: flex-start; }
+  .mp-root .mp-field--side .mp-select { width: 100%; max-width: none; }
+}

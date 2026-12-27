@@ -1,0 +1,169 @@
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-12) var(--space-6);
+  gap: var(--space-3);
+}
+
+.empty-state__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-1) 0%, var(--surface-2) 100%);
+  color: var(--primary-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text-inverse) 8%, transparent),
+    var(--shadow-sm);
+  margin-bottom: var(--space-2);
+}
+
+.empty-state__title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--text-main);
+  margin: 0;
+  letter-spacing: var(--tracking-tight);
+}
+
+.empty-state__description {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  margin: 0;
+  max-width: 340px;
+  line-height: var(--leading-relaxed);
+}
+
+.empty-state__action {
+  margin-top: var(--space-3);
+}
+
+/* Loading State */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-10);
+}
+
+.loading-state__spinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--border-main);
+  border-top-color: var(--primary-500);
+  border-right-color: var(--primary-400);
+  border-radius: 50%;
+  animation: viz-spin 0.7s linear infinite;
+}
+
+.loading-state__spinner--sm { width: 16px; height: 16px; }
+.loading-state__spinner--lg { width: 36px; height: 36px; border-width: 3px; }
+
+.loading-state__message {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  margin: 0;
+}
+
+/* Grid ripple (viewer stage). Appears after a beat so quick loads do not flash. */
+.loading-state--ripple {
+  gap: var(--space-5);
+  animation: loading-in var(--motion-duration-normal) var(--motion-easing-out) 120ms backwards;
+}
+@keyframes loading-in { from { opacity: 0; } }
+
+.grid-ripple {
+  display: grid;
+  grid-template-columns: repeat(9, 6px);
+  gap: 5px;
+}
+.grid-ripple span {
+  height: 6px;
+  border-radius: 1px;
+  background: var(--text-dim);
+  opacity: 0.16;
+  transform: scale(0.7);
+  animation: grid-ripple 1.8s var(--motion-easing-in-out) infinite;
+  animation-delay: calc(var(--d) * 120ms);
+}
+@keyframes grid-ripple {
+  0%, 55%, 100% { opacity: 0.16; transform: scale(0.7); }
+  20% { opacity: 0.9; transform: scale(1); }
+}
+
+/* Skeletons: one ink sweep per bar, each row a beat after the one above. */
+.subject-skeleton { pointer-events: none; }
+.skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+.skeleton--avatar { width: 34px; max-width: none; height: 34px; border-radius: var(--radius-full); }
+.subject-skeleton .skeleton-lines { display: flex; flex-direction: column; gap: 8px; }
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text-main) 9%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.6s var(--motion-easing-in-out) infinite;
+  animation-delay: calc(var(--row, 0) * 80ms);
+}
+@keyframes skeleton-sweep {
+  70%, 100% { transform: translateX(100%); }
+}
+
+/* Error State */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-10) var(--space-6);
+  gap: var(--space-3);
+}
+
+.error-state__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  background: var(--danger-subtle);
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 18%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text-inverse) 8%, transparent),
+    0 4px 10px -4px color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+.error-state__title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-main);
+  margin: 0;
+}
+
+.error-state__message {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  margin: 0;
+  max-width: 380px;
+  line-height: var(--leading-relaxed);
+}

@@ -1,0 +1,8 @@
+.clip-toggle { display: inline-flex; align-items: center; }
+.clip-toggle__more { width: 18px; padding: 0; }
+.clip-pop { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+.clip-pop__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.clip-pop__row { display: flex; align-items: center; gap: 10px; }
+.clip-pop__label { font-size: 0.75rem; font-weight: 600; opacity: 0.7; min-width: 56px; }
+.clip-pop__row input[type='range'] { flex: 1; min-width: 0; }
+.clip-pop__flip { align-self: flex-start; }

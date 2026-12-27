@@ -1,0 +1,95 @@
+/* ITK-SNAP-style registration panel: a small instrument floating at the viewer's lower left. */
+.reg-panel {
+  position: absolute;
+  left: 10px;
+  /* Above the bottom command bar. */
+  bottom: calc(var(--bar-h, 48px) + 20px);
+  z-index: 20;
+  width: 304px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - var(--bar-h, 48px) - 30px);
+  overflow-y: auto;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-main);
+  font-size: var(--text-xs);
+}
+.reg-panel__head {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 6px;
+  min-height: 28px;
+}
+.reg-panel:not(.is-collapsed) .reg-panel__head { border-bottom: 1px solid var(--border-main); }
+.reg-panel__files {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: baseline; gap: 4px;
+  font-family: var(--font-mono); font-size: 11px;
+}
+.reg-panel__files > span:not(.reg-panel__arrow) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.reg-panel__arrow { color: var(--text-dim); flex-shrink: 0; }
+.reg-panel__status {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.02em;
+  color: var(--text-dim); white-space: nowrap;
+}
+.reg-panel__status.is-running { color: var(--primary-text); }
+.reg-panel__status.is-done { color: var(--success); }
+.reg-panel__status.is-failed { color: var(--danger); }
+.reg-panel__icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; padding: 0;
+  border: 0; border-radius: var(--radius); background: transparent;
+  color: var(--text-dim); cursor: pointer;
+  transition: background-color 120ms cubic-bezier(0.25, 1, 0.5, 1), color 120ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.reg-panel__icon-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+.reg-panel__icon-btn:focus-visible, .reg-seg button:focus-visible, .reg-btn:focus-visible {
+  outline: 2px solid var(--primary-accent); outline-offset: 1px;
+}
+
+.reg-panel__body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.reg-chart { display: block; width: 100%; height: auto; }
+.reg-chart__axis { stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.reg-chart__rule { stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.reg-chart__tick { font-family: var(--font-mono); font-size: 10px; fill: var(--text-light); }
+.reg-chart__line { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.reg-chart__line.is-done { stroke: var(--text-light); stroke-width: 1; }
+.reg-chart__line.is-live { stroke: var(--primary-500); stroke-width: 1.5; }
+.reg-chart__head { fill: var(--primary-500); }
+.reg-chart__plateau { stroke: var(--text-dim); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+.reg-readouts { display: flex; gap: 14px; margin: 0; font-family: var(--font-mono); }
+.reg-readouts > div { display: flex; flex-direction: column; gap: 1px; }
+.reg-readouts dt { font-size: 10px; color: var(--text-dim);}
+.reg-readouts dd { margin: 0; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-main); }
+
+.reg-controls { display: flex; flex-direction: column; gap: 6px; }
+.reg-seg {
+  display: flex; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden;
+}
+.reg-seg button {
+  flex: 1 1 0; min-width: 0; padding: 3px 4px;
+  border: 0; border-left: 1px solid var(--border-main); background: transparent;
+  font: inherit; font-size: 10px; color: var(--text-dim); cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: background-color 120ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.reg-seg button:first-child { border-left: 0; }
+.reg-seg button:hover { background: var(--bg-hover); }
+.reg-seg button.is-on { background: var(--primary-subtle); color: var(--primary-text); }
+.reg-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.reg-btn {
+  padding: 3px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: transparent; color: var(--text-main); font: inherit; font-size: 11px; cursor: pointer;
+}
+.reg-btn:hover { background: var(--bg-hover); }
+.reg-btn--primary { background: var(--primary-500); border-color: var(--primary-500); color: var(--text-inverse); }
+.reg-btn--primary:hover { background: var(--primary-700); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-panel *, .reg-chart * { transition: none !important; animation: none !important; }
+}
+.reg-btn:disabled { opacity: 0.45; cursor: default; }
+.reg-btn:disabled:hover { background: transparent; }
+.reg-btn--primary:disabled:hover { background: var(--primary-500); }

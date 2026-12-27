@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meridian-backend"
+version = "0.4.0"
+description = "Python backend for Meridian web app"
+license = "GPL-3.0-or-later"
+authors = [{name="Filippo Sinosi"}]
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic",
+  "python-multipart",
+  "nibabel",
+  "numpy",
+  "scipy",
+  "Pillow",
+  "SimpleITK",
+  "pyyaml>=6.0,<7",
+  "uv"
+]
+
+[project.optional-dependencies]
+dicom = ["dcm2bids", "dcm2niix"]
+dev = ["pytest", "pytest-cov", "httpx", "ruff", "mypy"]
+all = ["meridian-backend[dicom,dev]"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E402", "E501", "E701", "E702", "E741", "F841", "W293", "W605"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/core.py" = ["F401", "E722", "F811"]
+"app/modules/*.py" = ["F401"]
+
+[tool.mypy]
+files = ["app/paths.py", "app/services/", "app/routes/", "app/main.py", "app/utils.py"]
+ignore_missing_imports = true
+follow_imports = "silent"
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+check_untyped_defs = true
+no_implicit_optional = true

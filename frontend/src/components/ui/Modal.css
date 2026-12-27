@@ -1,0 +1,106 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-scrim);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  padding: var(--space-8);
+}
+
+.modal-shell {
+  background: var(--surface-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    var(--shadow-2xl),
+    0 0 0 1px color-mix(in srgb, var(--text-inverse) 8%, transparent) inset;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: calc(100vh - var(--space-16));
+  width: 100%;
+}
+
+.modal-shell--sm { max-width: 440px; }
+.modal-shell--md { max-width: 620px; }
+.modal-shell--lg { max-width: 920px; }
+.modal-shell--full { max-width: 95vw; max-height: 95vh; }
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-6) var(--space-8);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.modal-title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--text-main);
+  margin: 0;
+  letter-spacing: var(--tracking-tight);
+}
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-8);
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-8);
+  border-top: 1px solid var(--border-hairline);
+  background: var(--surface-2);
+}
+
+.modal-title {
+  font-size: var(--text-lg);
+}
+
+/* Modal body padding tightened slightly */
+.modal-body { padding: var(--space-6); }
+.modal-body:has(.settings-modal-content) {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Compact dark terminal used inside a Modal (Run Logs) */
+.terminal-body.modal-terminal {
+  background: var(--terminal-bg);
+  color: var(--terminal-text);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  max-height: 60vh;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 12px !important;
+  line-height: 1.5;
+  font-variant-ligatures: none;
+}
+
+.terminal-body.modal-terminal .log-line {
+  font-size: 12px !important;
+  line-height: 1.5;
+  margin-bottom: 2px;
+  gap: 10px;
+}
+
+.terminal-body.modal-terminal .line-number,
+.terminal-body.modal-terminal .log-timestamp {
+  font-size: 11px !important;
+  color: var(--terminal-text-muted) !important;
+}
+
+.terminal-body.modal-terminal .log-module,
+.terminal-body.modal-terminal .line-content {
+  font-size: 12px !important;
+}

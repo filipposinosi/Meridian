@@ -1,0 +1,161 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-weight: var(--font-medium);
+  letter-spacing: var(--tracking-normal);
+  cursor: pointer;
+  position: relative;
+  transition:
+    background var(--motion-duration-fast) var(--motion-easing-out),
+    color var(--motion-duration-fast) var(--motion-easing-out),
+    border-color var(--motion-duration-fast) var(--motion-easing-out),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-out),
+    transform var(--motion-duration-fast) var(--motion-easing-out);
+  white-space: nowrap;
+  user-select: none;
+  line-height: 1;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* Sizes — pill-shaped */
+.btn--sm {
+  padding: 6px 12px;
+  font-size: var(--text-xs);
+  gap: var(--space-1);
+  height: 30px;
+}
+
+.btn--md {
+  padding: 8px 16px;
+  font-size: var(--text-sm);
+  height: 36px;
+}
+
+.btn--lg {
+  padding: 10px 20px;
+  font-size: var(--text-md);
+  height: 44px;
+}
+
+/* Primary — dark ink pill */
+.btn--primary {
+  background: var(--bg-ink);
+  color: var(--text-on-ink);
+  border-color: var(--bg-ink);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--text-on-ink) 10%, transparent) inset,
+    var(--shadow-sm);
+}
+
+.btn--primary:hover {
+  background: var(--slate-700);
+  border-color: var(--slate-700);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--text-on-ink) 10%, transparent) inset,
+    var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.btn--primary:active {
+  transform: translateY(0);
+}
+
+/* Dark mode primary buttons use the cobalt accent so ink text remains legible. */
+[data-theme="dark"] .btn--primary {
+  background: var(--primary-500);
+  color: var(--text-inverse);
+  border-color: var(--primary-500);
+}
+
+[data-theme="dark"] .btn--primary:hover {
+  background: var(--primary-700);
+  border-color: var(--primary-700);
+}
+
+[data-theme="dark"] .btn--primary:disabled,
+[data-theme="dark"] .btn--primary[aria-disabled="true"] {
+  background: var(--surface-3);
+  color: var(--text-light);
+  border-color: var(--border-main);
+  opacity: 1;
+}
+
+/* Secondary — white surface */
+.btn--secondary {
+  background: var(--surface-1);
+  color: var(--text-main);
+  border-color: var(--border-main);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn--secondary:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Ghost */
+.btn--ghost {
+  background: transparent;
+  color: var(--text-dim);
+  border-color: transparent;
+}
+
+.btn--ghost:hover {
+  background: var(--surface-2);
+  color: var(--text-main);
+}
+
+/* Danger */
+.btn--danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+  border-color: var(--danger-hover);
+}
+
+.btn--danger:hover {
+  background: var(--danger-hover);
+  transform: translateY(-1px);
+}
+
+/* Icon — circular */
+.btn--icon {
+  background: transparent;
+  color: var(--text-dim);
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+}
+
+.btn--icon:hover {
+  background: var(--surface-2);
+  color: var(--text-main);
+}
+
+.btn--icon.btn--sm { width: 28px; height: 28px; }
+.btn--icon.btn--lg { width: 42px; height: 42px; }
+
+/* Loading spinner */
+.btn__spinner {
+  animation: viz-spin 0.8s linear infinite;
+}

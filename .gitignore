@@ -1,0 +1,136 @@
+# Meridian .gitignore
+# Ignore Python cache and build artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+build/
+dist/
+
+# Ignore virtual environments
+venv/
+.venv/
+.virtualenvs/
+.env/
+.envrc
+
+# Ignore OS-specific files
+.DS_Store
+Thumbs.db
+
+# Ignore frontend build artifacts
+/frontend/node_modules
+/frontend/dist/
+/frontend/release/
+/frontend/.vite/
+/frontend/.DS_Store
+
+# Ignore Electron build artifacts
+/frontend/electron/resources/*
+!/frontend/electron/resources/icon.png
+!/frontend/electron/resources/icon.icns
+/frontend/electron/*.icns
+/frontend/electron/*.ico
+
+# Ignore config and license files that may be generated or copied
+config/*.json
+config/*.txt
+config/freesurfer-license.txt
+config/FreeSurferColorLUT.txt
+config/fs_default.txt
+config/license.txt
+
+
+# Ignore processed data and outputs (never version subject data)
+../Data/
+**/processed/
+**/derivatives/
+**/tracts/
+**/segmentations/
+
+# Ignore logs and temp files
+*.log
+*.tmp
+
+# Ignore auto-installed external tools
+/tools/
+# SynthSeg models backup (downloaded separately from git)
+!tools/synthseg_models/
+# nii2mesh source (compiled for mesh visualization)
+!tools/nii2mesh/
+
+# Ignore VS Code settings
+.vscode/
+
+# Ignore miscellaneous
+*.swp
+*.swo
+
+# End of .gitignore
+.agents/
+.claude/
+skills-lock.json
+# Added by code-review-graph
+.code-review-graph/
+.gemini/
+.github/skills/
+.github/code-review-graph.instruction.md
+.qoder/
+.kiro/
+GEMINI.md
+CLAUDE.md
+QODER.md
+.windsurfrules
+.cursorrules
+.mcp.json
+.opencode.json
+
+# Ignore impeccable, codex, nodeterm, github, opencode, kiro, qoder, claude, gemini, cursor, vscode, sublime, atom, emacs, vim, nano, etc. THese are in hidden folders
+.impeccable/
+.codex/
+.nodeterm/
+.github/*
+!.github/workflows/
+.opencode/
+.kiro/
+.qoder/
+.claude/
+.gemini/
+.cursor/
+.vscode/
+
+Ignore graphify json files
+.graphify*
+/graphify-out/
+# Never commit license keys or user settings
+config/*license*.txt
+config/settings.json
+config/config.json
+
+# Coverage reports
+backend/coverage.json
+backend/.coverage
+frontend/coverage/
+
+# Agent/tool runtime state (regenerated, never shipped)
+.claude-flow/
+.swarm/
+.antigravitycli/
+*.db
+*.rvf
+*.rvf.lock
+/old/
+/run-logs/
+
+# Render harness (generated fixtures, Playwright output)
+/frontend/render-tests/.fixtures/
+/frontend/render-tests/.shots/
+/frontend/render-tests/.output/
+.windsurf/
+
+# Local tooling and internal notes
+docs/cinematic-rendering-plan.md
+.no-mistakes.yaml
+frontend/render-tests/perf/bench.jsonl

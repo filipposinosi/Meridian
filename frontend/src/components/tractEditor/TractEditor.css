@@ -1,0 +1,144 @@
+/* Overlay canvas — sits on top of the Niivue canvas inside .viz-canvas-wrapper.
+   Only intercepts pointer events while edit mode is active. */
+.tract-editor-overlay {
+  position: absolute;
+  /* left/top/width/height are set inline to track Niivue panes. */
+  pointer-events: none;
+  touch-action: none;
+  z-index: 5;
+  /* IMPORTANT: must be transparent so Niivue panes underneath remain visible.
+     Wins over `.viz-canvas-wrapper canvas { background: ... }` in Visualization.css. */
+  background: transparent !important;
+}
+.tract-editor-overlay.active {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+/* Floating control bar shown while edit mode is on. Mirrors the existing
+   floating-tools-box visual idiom (rounded, soft shadow, light bg). */
+.tract-editor-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  background: color-mix(in srgb, var(--bg-panel) 94%, transparent);
+  border: 1px solid var(--border-main);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  font-size: 0.85rem;
+  z-index: 6;
+  backdrop-filter: blur(4px);
+}
+
+.tract-editor-bar .te-group {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tract-editor-bar .te-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid color-mix(in srgb, var(--text-main) 8%, transparent);
+  border-radius: 8px;
+  background: var(--surface-1);
+  cursor: pointer;
+  color: var(--text-main);
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+}
+.tract-editor-bar .te-btn:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: color-mix(in srgb, var(--text-main) 18%, transparent);
+}
+.tract-editor-bar .te-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.tract-editor-bar .te-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tract-editor-bar .te-btn.active {
+  background: var(--primary-text);
+  border-color: var(--primary-text);
+  color: var(--surface-1);
+}
+.tract-editor-bar .te-btn.te-export {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--surface-1);
+}
+.tract-editor-bar .te-btn.te-export:hover { background: var(--success); }
+
+.tract-editor-bar .te-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.4rem;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+.tract-editor-bar .te-slider input[type='range'] {
+  width: 90px;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--border-main);
+  outline: none;
+  border-radius: 2px;
+  border: none;
+  cursor: pointer;
+}
+.tract-editor-bar .te-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--primary-accent);
+  cursor: pointer;
+  border-radius: 50%;
+  border: 2px solid var(--surface-1);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+.tract-editor-bar .te-slider input[type='range']::-webkit-slider-thumb:hover {
+  background: var(--primary-500);
+  transform: scale(1.1);
+}
+.tract-editor-bar .te-slider input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--primary-accent);
+  cursor: pointer;
+  border-radius: 50%;
+  border: 2px solid var(--surface-1);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+.tract-editor-bar .te-slider input[type='range']::-moz-range-thumb:hover {
+  background: var(--primary-500);
+  transform: scale(1.1);
+}
+
+.tract-editor-bar .te-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.4rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+.tract-editor-bar .te-counts .te-preview { color: var(--danger-hover); font-weight: 600; }
+.tract-editor-bar .te-counts .te-remain  { color: var(--success); font-weight: 600; }
+
+/* Toolbar toggle button (lives in the existing floating-tools-box).
+   Reuses .viz-tool-btn appearance — additional state class only. */
+.viz-tool-btn.tract-edit-toggle.active {
+  background: var(--primary-text);
+  color: var(--surface-1);
+}

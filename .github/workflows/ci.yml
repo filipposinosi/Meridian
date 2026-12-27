@@ -1,0 +1,251 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, release-prep, "feature/**", "test/**"]
+  pull_request:
+    branches: [main, release-prep]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend Tests — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, xcode-27, ubuntu-22.04, ubuntu-24.04]
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ matrix.os }}-py${{ matrix.python-version }}-${{ hashFiles('backend/pyproject.toml') }}
+          restore-keys: pip-${{ matrix.os }}-py${{ matrix.python-version }}-
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run backend tests
+        working-directory: backend
+        run: python -m pytest tests/ -v --tb=short --junitxml=test-results.xml --cov=app --cov-report=json:coverage.json --cov-report=term
+
+      - name: Coverage floor (ratchet)
+        if: matrix.os == 'ubuntu-24.04'
+        working-directory: backend
+        run: python ../scripts/check_coverage_floor.py coverage.json .coverage-floor
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: backend-test-results-${{ matrix.os }}
+          path: backend/test-results.xml
+          retention-days: 3
+
+  backend-lint:
+    name: Backend Lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Lint backend code
+        working-directory: backend
+        run: ruff check app/ tests/ --output-format=github
+
+  backend-typecheck:
+    name: Backend Type Check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-ubuntu-24.04-py3.12-${{ hashFiles('backend/pyproject.toml') }}
+          restore-keys: pip-ubuntu-24.04-py3.12-
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Type check (app/paths.py, app/services/)
+        working-directory: backend
+        run: mypy
+
+  frontend-typecheck:
+    name: Frontend TypeScript — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-22.04, ubuntu-24.04]
+        # Node 22 matches the release builders. Renderer tests run under Vitest in frontend-tests.
+        node-version: ["22"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: TypeScript type check
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Check localization keys
+        working-directory: frontend
+        run: npm run check:locales
+
+      - name: Desktop runtime configuration tests
+        working-directory: frontend
+        run: npm run test:desktop
+
+  frontend-tests:
+    name: Frontend Unit Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Vitest with coverage
+        working-directory: frontend
+        run: npm run test:coverage
+
+      - name: Coverage floor (ratchet)
+        working-directory: frontend
+        run: python ../scripts/check_coverage_floor.py coverage/coverage-summary.json .coverage-floor
+
+  frontend-build:
+    name: Frontend Build — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-22.04, ubuntu-24.04]
+        # Kept on Node 22 to match the typecheck job and release builders.
+        node-version: ["22"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+  e2e-electron:
+    name: E2E (Electron) — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS 27 (Golden Gate) has no macos-27 label yet; GitHub serves it as the xcode-27 image.
+        os: [ubuntu-24.04, macos-15, macos-26, xcode-27]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "backend[dev]" nibabel numpy
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run E2E tests (Linux, xvfb)
+        if: runner.os == 'Linux'
+        working-directory: frontend
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1440x900x24" npm run test:e2e
+
+      - name: Run E2E tests (macOS)
+        if: runner.os == 'macOS'
+        working-directory: frontend
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: playwright-report-${{ matrix.os }}
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 3

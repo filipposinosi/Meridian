@@ -1,0 +1,474 @@
+/*
+ * Meridian — Lattice design tokens (editorial-light)
+ * Source palette: claude.ai/design "Meridian Prototype" → core.jsx LIGHT_LAT / DARK_LAT
+ *
+ * The original variable NAMES are preserved so existing component CSS keeps
+ * working unchanged; only the VALUES are remapped to the Lattice palette.
+ * A full dark-mode block is provided at the bottom of this file.
+ */
+:root {
+  /* ── Cobalt accent (Lattice signature) ─────────────────────────────── */
+  --primary-50:  #EEF1FB;
+  --primary-100: #DCE2F6;
+  --primary-200: #B7C2EC;
+  --primary-300: #8B9CDF;
+  --primary-400: #5C73D6;
+  --primary-500: #2547D6;   /* lat.accent */
+  --primary-600: #1F3CC0;
+  --primary-700: #1A33A8;   /* lat.accentInk */
+  --primary-800: #142A8D;
+  --primary-900: #0F2370;
+
+  --primary:        var(--primary-200);
+  --primary-accent: var(--primary-400);
+  --primary-text:   var(--primary-500);
+  --primary-hover:  var(--primary-700);
+  --primary-subtle: var(--primary-50);
+
+  /* ── Editorial neutral (paper warm) ────────────────────────────────── */
+  --slate-50:  #FAF8F3;   /* lat.bg — paper canvas */
+  --slate-100: #F4F1EA;   /* lat.surface2 */
+  --slate-150: #EDE9DE;   /* lat.surface3 */
+  --slate-200: #E5E1D5;
+  --slate-300: #C8C2B2;
+  --slate-400: #9095A0;   /* lat.inkMute */
+  --slate-500: #5B5F66;   /* lat.inkDim */
+  --slate-600: #3F434B;
+  --slate-700: #2A2D34;
+  --slate-800: #1A1C22;
+  --slate-900: #0E1018;   /* lat.inkPanel */
+
+  /* ── App canvas + surfaces ─────────────────────────────────────────── */
+  --bg-canvas:  #FAF8F3;
+  --bg-main:    #FAF8F3;
+  --bg-deep:    #F1EDE3;
+  --bg-panel:   #FFFFFF;
+  --bg-hover:   #F4F1EA;
+  --bg-ink:     #0E1018;   /* deep navy ink panel for sidebar / hero */
+  --surface-1:  #FFFFFF;
+  --surface-2:  #F4F1EA;
+  --surface-3:  #EDE9DE;
+
+  /* ── Glass / blur (kept for legacy components) ─────────────────────── */
+  --glass-bg:        rgba(255, 255, 255, 0.65);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-bg-soft:   rgba(255, 255, 255, 0.45);
+  --glass-border:    rgba(21, 23, 28, 0.08);
+  --glass-blur:      saturate(180%) blur(28px);
+  --glass-blur-light: saturate(180%) blur(16px);
+
+  /* Modal / dialog scrim */
+  --overlay-scrim: rgba(11, 18, 32, 0.40);
+
+  /* ── Ink (text) ────────────────────────────────────────────────────── */
+  --text-main:    #15171C;   /* lat.ink */
+  --text-dim:     #5B5F66;   /* lat.inkDim */
+  --text-muted:   #6B7280;
+  --text-light:   #9095A0;   /* lat.inkMute */
+  --text-inverse: #FAF8F3;   /* lat.inkInverse */
+  --text-on-ink:  #FAF8F3;   /* readable text on --bg-ink surfaces in both themes */
+  --text:         var(--text-main);
+  --dim:          var(--text-dim);
+
+  /* ── Semantic ──────────────────────────────────────────────────────── */
+  --danger:        #B91C1C;
+  --danger-hover:  #8F1313;
+  --danger-soft:   rgba(185, 28, 28, 0.10);
+  --error:         #B91C1C;
+  --warn:          #8F5E12;
+  --warning:       #8F5E12;
+  --warn-soft:     rgba(143, 94, 18, 0.10);
+  --success:       #16744A;
+  --success-soft:  rgba(22, 116, 74, 0.10);
+  --info:          #2547D6;
+  --accent-soft:   rgba(37, 71, 214, 0.08);
+  --accent-soft-2: rgba(37, 71, 214, 0.14);
+
+  /* ── Supplemental status surfaces (chips / callouts) ───────────────── */
+  --success-subtle: #f0fdf4;
+  --warn-subtle: #fffbeb;
+  --danger-subtle: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-dark: #991b1b;
+  --warn-dark: #92400e;
+  --warn-bg: #fef3c7;
+  --warn-border: #fde68a;
+  --info-border: #bfdbfe;
+
+  /* Accent hue variants */
+  --violet-subtle: var(--accent-soft);
+  --pink-subtle: #fdf2f8;
+  --pink-text: #ec4899;
+  --teal-subtle: #f0fdfa;
+  --teal-text: #14b8a6;
+  --indigo-subtle: var(--accent-soft);
+  --indigo-text: var(--primary-text);
+  --rose-subtle: #fff1f2;
+  --rose-text: #f43f5e;
+
+  /* Blue/info accents */
+  --blue-500: #3b82f6;
+  --blue-400: #60a5fa;
+  --blue-100: #eff6ff;
+  --sky-500: #0ea5e9;
+
+  /* ROI semantic colors */
+  --roi-include-bg: #f0fdf4;
+  --roi-include-border: #bbf7d0;
+  --roi-include-active-bg: #dcfce7;
+  --roi-include-active-border: #86efac;
+  --roi-exclude-bg: #fef2f2;
+  --roi-exclude-border: #fecaca;
+  --roi-exclude-active-bg: #fee2e2;
+  --roi-exclude-active-border: #fca5a5;
+  --roi-seeding-bg: #fffbeb;
+  --roi-seeding-border: #fde68a;
+  --roi-seeding-active-bg: #fef3c7;
+  --roi-seeding-active-border: #fcd34d;
+
+  /* ── Hairline rules (the Lattice signature) ────────────────────────── */
+  --border-hairline: rgba(21, 23, 28, 0.04);
+  --border-light:    rgba(21, 23, 28, 0.04);
+  --border-main:     rgba(21, 23, 28, 0.08);
+  --border-strong:   rgba(21, 23, 28, 0.16);
+  --border-ink:      rgba(250, 248, 243, 0.10);   /* for use on bg-ink panels */
+  --border:          var(--border-main);
+
+  /* ── Radii (editorial = sharp) ─────────────────────────────────────── */
+  --radius-xs: 4px;
+  --radius-sm: 4px;
+  --radius:    4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows — restrained editorial (warm ink) */
+  --shadow-xs:
+    0 1px 2px 0 rgba(21, 23, 28, 0.04);
+  --shadow-sm:
+    0 1px 2px rgba(21, 23, 28, 0.04),
+    0 1px 1px rgba(21, 23, 28, 0.02);
+  --shadow:
+    0 2px 4px -1px rgba(21, 23, 28, 0.05),
+    0 4px 8px -2px rgba(21, 23, 28, 0.04);
+  --shadow-md:
+    0 4px 8px -2px rgba(21, 23, 28, 0.06),
+    0 8px 16px -4px rgba(21, 23, 28, 0.05);
+  --shadow-lg:
+    0 8px 16px -4px rgba(21, 23, 28, 0.06),
+    0 16px 32px -8px rgba(21, 23, 28, 0.06);
+  --shadow-xl:
+    0 12px 24px -6px rgba(21, 23, 28, 0.08),
+    0 24px 48px -12px rgba(21, 23, 28, 0.08);
+  --shadow-2xl:
+    0 24px 48px -12px rgba(21, 23, 28, 0.10),
+    0 48px 96px -24px rgba(21, 23, 28, 0.10);
+  --shadow-panel:
+    0 1px 2px rgba(21, 23, 28, 0.03),
+    0 12px 32px -12px rgba(21, 23, 28, 0.08);
+
+  /* Focus ring — cobalt */
+  --ring-primary: 0 0 0 3px rgba(37, 71, 214, 0.20);
+  --ring-danger:  0 0 0 3px rgba(185, 28, 28, 0.16);
+
+  /* Subtle accent glow */
+  --glow-primary-soft:
+    0 6px 20px -4px rgba(37, 71, 214, 0.20);
+
+  /* Gradients — cobalt accent only */
+  --gradient-primary:
+    linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+  --gradient-surface:
+    linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%);
+
+  /* Ambient backdrop — paper-grain dual wash (cobalt + amber) */
+  --gradient-ambient:
+    radial-gradient(1200px 700px at 20% -10%, rgba(37, 71, 214, 0.04), transparent 55%),
+    radial-gradient(1000px 600px at 100% 100%, rgba(212, 165, 22, 0.04), transparent 55%);
+
+  /* ── Editorial type stack ──────────────────────────────────────────── */
+  --font-sans:  'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4', 'Source Serif Pro', Georgia, serif;
+  --font-mono:  'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+
+  /* ── Tract palette (semantic) ──────────────────────────────────────── */
+  --tract-cst: #E66A2C;
+  --tract-arc: #D4A516;
+  --tract-ilf: #0E8C5A;
+  --tract-unc: #0E6FB5;
+  --tract-cin: #5D3DBA;
+  --tract-slf: #C53670;
+  --tract-fnx: #7A6A4F;
+  --tract-cc:  #8B4513;
+
+  /* Spacing */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0\.5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1\.5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Typography scale */
+  --text-2xs:  0.6875rem;
+  --text-xs:   0.75rem;
+  --text-sm:   0.8125rem;
+  --text-base: 0.875rem;
+  --text-md:   0.9375rem;
+  --text-lg:   1rem;
+  --text-xl:   1.125rem;
+  --text-2xl:  1.375rem;
+  --text-3xl:  1.75rem;
+  --text-4xl:  2.25rem;
+  --text-5xl:  3rem;
+  --text-6xl:  3.75rem;
+
+  --leading-none:    1;
+  --leading-tight:   1.15;
+  --leading-snug:    1.3;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+
+  --font-normal:    400;
+  --font-medium:    500;
+  --font-semibold:  600;
+  --font-bold:      700;
+
+  --tracking-tighter: -0.04em;
+  --tracking-tight:   -0.02em;
+  --tracking-normal:  0;
+  --tracking-wide:    0.04em;
+  --tracking-wider:   0.08em;
+
+  /* Layout */
+  --sidebar-width:    232px;
+  --sidebar-collapsed: 72px;
+  --content-max:      1480px;
+  --shell-radius:     12px;
+  --shell-gap:        0px;
+
+  /* Motion */
+  --motion-duration-instant: 100ms;
+  --motion-duration-fast:    150ms;
+  --motion-duration-normal:  220ms;
+  --motion-duration-slow:    320ms;
+  --motion-duration-slower:  500ms;
+
+  --motion-easing-out:            cubic-bezier(0.215, 0.61, 0.355, 1);
+  --motion-easing-out-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --motion-easing-in:             cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --motion-easing-in-out:         cubic-bezier(0.645, 0.045, 0.355, 1);
+  --motion-easing-sharp:          cubic-bezier(0.4, 0, 0.2, 1);
+
+  --motion-scale-subtle: 0.98;
+  --motion-scale-small:  0.95;
+  --motion-scale-medium: 0.9;
+  --motion-scale-large:  0.85;
+
+  --motion-translate-subtle: 4px;
+  --motion-translate-small:  8px;
+  --motion-translate-medium: 16px;
+  --motion-translate-large:  24px;
+
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
+}
+
+/* Light-mode terminal kept aligned */
+:root {
+  --terminal-bg:        #F4F1EA;
+  --terminal-bg-deep:   #EDE9DE;
+  --terminal-surface:   #E5E1D5;
+  --terminal-surface-2: #C8C2B2;
+  --terminal-text:      #15171C;
+  --terminal-text-dim:  #5B5F66;
+  --terminal-text-muted:#9095A0;
+  --terminal-dot-red:    #B91C1C;
+  --terminal-dot-yellow: #8F5E12;
+  --terminal-dot-green:  #16744A;
+  --terminal-error:      #B91C1C;
+  --terminal-warn:       #8F5E12;
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+ * DARK MODE — Lattice DARK_LAT remap
+ * Mirrors prototype/core.jsx DARK_LAT exactly.
+ * ────────────────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  /* Cobalt re-tinted for dark surfaces */
+  --primary-50:  #1A1F35;
+  --primary-100: #232A4A;
+  --primary-200: #2F3866;
+  --primary-300: #3F4B85;
+  --primary-400: #5468B0;
+  --primary-500: #6E8BFF;   /* lat.accent (dark) */
+  --primary-600: #8AA0FF;
+  --primary-700: #A4B6FF;   /* lat.accentInk (dark) */
+  --primary-800: #BCCAFF;
+  --primary-900: #DDE5FF;
+
+  --primary:        var(--primary-200);
+  --primary-accent: var(--primary-400);
+  --primary-text:   var(--primary-500);
+  --primary-hover:  var(--primary-700);
+  --primary-subtle: var(--primary-50);
+
+  /* Neutrals inverted to ink-deep */
+  --slate-50:  #0F1117;
+  --slate-100: #171A22;
+  --slate-150: #1E222C;
+  --slate-200: #262B37;
+  --slate-300: #353B49;
+  --slate-400: #6B7280;
+  --slate-500: #9DA3AF;
+  --slate-600: #B8BDC7;
+  --slate-700: #D2D6DE;
+  --slate-800: #E8EAEF;
+  --slate-900: #FAFBFD;
+
+  --bg-canvas: #0F1117;
+  --bg-main:   #0F1117;
+  --bg-deep:   #080A10;
+  --bg-panel:  #171A22;
+  --bg-hover:  #1E222C;
+  --bg-ink:    #080A10;
+  --surface-1: #171A22;
+  --surface-2: #1E222C;
+  --surface-3: #262B37;
+
+  --glass-bg:        rgba(23, 26, 34, 0.65);
+  --glass-bg-strong: rgba(23, 26, 34, 0.82);
+  --glass-bg-soft:   rgba(23, 26, 34, 0.45);
+  --glass-border:    rgba(232, 234, 239, 0.08);
+
+  /* Modal / dialog scrim — deeper on ink */
+  --overlay-scrim: rgba(0, 0, 0, 0.60);
+
+  --text-main:    #E8EAEF;
+  --text-dim:     #9DA3AF;
+  --text-muted:   #7A8190;
+  --text-light:   #6B7280;
+  --text-inverse: #0F1117;
+  --text-on-ink:  #FAF8F3;
+  --text:         var(--text-main);
+  --dim:          var(--text-dim);
+
+  --danger:        #F0716E;
+  --danger-hover:  #E55A57;
+  --danger-soft:   rgba(240, 113, 110, 0.14);
+  --error:         #F0716E;
+  --warn:          #E5A547;
+  --warning:       #E5A547;
+  --warn-soft:     rgba(229, 165, 71, 0.12);
+  --success:       #3FBA7E;
+  --success-soft:  rgba(63, 186, 126, 0.12);
+  --info:          #6E8BFF;
+  --accent-soft:   rgba(110, 139, 255, 0.10);
+  --accent-soft-2: rgba(110, 139, 255, 0.18);
+
+  /* Supplemental status surfaces — translucent tints over panel ink */
+  --success-subtle: rgba(63, 186, 126, 0.14);
+  --warn-subtle: rgba(229, 165, 71, 0.13);
+  --danger-subtle: rgba(240, 113, 110, 0.13);
+  --danger-border: rgba(240, 113, 110, 0.32);
+  --danger-dark: #F4AAA7;
+  --warn-dark: #ECC387;
+  --warn-bg: rgba(229, 165, 71, 0.16);
+  --warn-border: rgba(229, 165, 71, 0.38);
+  --info-border: rgba(110, 139, 255, 0.35);
+
+  /* Accent hue variants */
+  --violet-subtle: var(--accent-soft);
+  --pink-subtle: rgba(244, 114, 182, 0.13);
+  --pink-text: #F472B6;
+  --teal-subtle: rgba(45, 212, 191, 0.12);
+  --teal-text: #2DD4BF;
+  --indigo-subtle: var(--accent-soft);
+  --indigo-text: var(--primary-text);
+  --rose-subtle: rgba(251, 113, 133, 0.13);
+  --rose-text: #FB7185;
+
+  /* Blue/info accents */
+  --blue-500: #60A5FA;
+  --blue-400: #93C5FD;
+  --blue-100: rgba(96, 165, 250, 0.14);
+  --sky-500: #38BDF8;
+
+  /* ROI semantic colors */
+  --roi-include-bg: rgba(63, 186, 126, 0.10);
+  --roi-include-border: rgba(63, 186, 126, 0.30);
+  --roi-include-active-bg: rgba(63, 186, 126, 0.18);
+  --roi-include-active-border: rgba(63, 186, 126, 0.50);
+  --roi-exclude-bg: rgba(240, 113, 110, 0.10);
+  --roi-exclude-border: rgba(240, 113, 110, 0.30);
+  --roi-exclude-active-bg: rgba(240, 113, 110, 0.18);
+  --roi-exclude-active-border: rgba(240, 113, 110, 0.50);
+  --roi-seeding-bg: rgba(229, 165, 71, 0.10);
+  --roi-seeding-border: rgba(229, 165, 71, 0.30);
+  --roi-seeding-active-bg: rgba(229, 165, 71, 0.18);
+  --roi-seeding-active-border: rgba(229, 165, 71, 0.50);
+
+  --border-hairline: rgba(232, 234, 239, 0.04);
+  --border-light:    rgba(232, 234, 239, 0.04);
+  --border-main:     rgba(232, 234, 239, 0.08);
+  --border-strong:   rgba(232, 234, 239, 0.16);
+  --border-ink:      rgba(15, 17, 23, 0.40);
+  --border:          var(--border-main);
+
+  /* Shadows — deeper on dark */
+  --shadow-xs:  0 1px 2px 0 rgba(0, 0, 0, 0.30);
+  --shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.30), 0 1px 1px rgba(0, 0, 0, 0.18);
+  --shadow:     0 2px 4px -1px rgba(0, 0, 0, 0.35), 0 4px 8px -2px rgba(0, 0, 0, 0.25);
+  --shadow-md:  0 4px 8px -2px rgba(0, 0, 0, 0.40), 0 8px 16px -4px rgba(0, 0, 0, 0.30);
+  --shadow-lg:  0 8px 16px -4px rgba(0, 0, 0, 0.45), 0 16px 32px -8px rgba(0, 0, 0, 0.35);
+  --shadow-xl:  0 12px 24px -6px rgba(0, 0, 0, 0.55), 0 24px 48px -12px rgba(0, 0, 0, 0.45);
+  --shadow-2xl: 0 24px 48px -12px rgba(0, 0, 0, 0.65), 0 48px 96px -24px rgba(0, 0, 0, 0.55);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.30), 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+
+  --ring-primary: 0 0 0 3px rgba(110, 139, 255, 0.28);
+  --ring-danger:  0 0 0 3px rgba(240, 113, 110, 0.22);
+  --glow-primary-soft: 0 6px 20px -4px rgba(110, 139, 255, 0.30);
+
+  --gradient-surface: linear-gradient(180deg, #171A22 0%, #131620 100%);
+  --gradient-ambient:
+    radial-gradient(1200px 700px at 20% -10%, rgba(37, 71, 214, 0.10), transparent 55%),
+    radial-gradient(1000px 600px at 100% 100%, rgba(212, 165, 22, 0.04), transparent 55%);
+
+  /* Tract palette — slightly more saturated for dark */
+  --tract-cst: #FF9A5C;
+  --tract-arc: #F4C849;
+  --tract-ilf: #4BCA94;
+  --tract-unc: #5FA8E0;
+  --tract-cin: #9C8AE8;
+  --tract-slf: #E66B91;
+  --tract-fnx: #B8A57E;
+  --tract-cc:  #D08A52;
+
+  /* Terminal theme - dark mode (kept) */
+  --terminal-bg: #1E222C;
+  --terminal-bg-deep: #0F1117;
+  --terminal-surface: #262B37;
+  --terminal-surface-2: #353B49;
+  --terminal-text: #E8EAEF;
+  --terminal-text-dim: #9DA3AF;
+  --terminal-text-muted: #6B7280;
+  --terminal-dot-red: #F0716E;
+  --terminal-dot-yellow: #E5A547;
+  --terminal-dot-green: #3FBA7E;
+  --terminal-error: #F0716E;
+  --terminal-warn: #E5A547;
+}

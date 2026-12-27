@@ -1,0 +1,67 @@
+/*
+ * Cross-subject connectivity — mirrors the ConnectivityBox widget look.
+ * Layout + controls + metric styling are reused from ConnectivityBox.css and
+ * Visualization.css (.cbox*, .network-*). Only the few cross-subject-specific
+ * extras live here.
+ *
+ * .cbox--xconn narrows the left rail (this view has one more config step —
+ * subject selection — than the single-subject ConnectivityBox, and the
+ * heatmap now lives in the results column, so 50/50 no longer balances).
+ * Compound selectors (.cbox.cbox--xconn) are used so these overrides can't
+ * leak into ConnectivityBox.tsx's shared .cbox/.cbox__left rules regardless
+ * of CSS import order.
+ */
+.cbox.cbox--xconn {
+  grid-template-columns: minmax(280px, 320px) 1fr;
+}
+
+@media (max-width: 900px) {
+  .cbox.cbox--xconn {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Config rail groups — gives the left column spacing rhythm instead of one
+   flat stack of identically-weighted sections. */
+.xconn__group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.xconn__group--divider {
+  border-top: 1px solid var(--border-hairline);
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
+}
+
+/* Compute action row */
+.xconn__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* Skipped subjects disclosure */
+.xconn__skipped {
+  margin-top: 10px;
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+.xconn__skipped summary {
+  cursor: pointer;
+  color: var(--text-dim);
+  font-weight: var(--font-semibold);
+}
+.xconn__skipped ul {
+  margin: 8px 0 0 0;
+  padding-left: 18px;
+}
+.xconn__skipped li {
+  margin-bottom: 2px;
+}
+.xconn__skipped strong {
+  color: var(--text-main);
+}
