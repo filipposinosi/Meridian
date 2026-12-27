@@ -6,7 +6,7 @@ User install steps live in [install.md](install.md). This page covers how releas
 
 ```sh
 # versions in frontend/package.json and backend/pyproject.toml must equal the tag
-git tag v0.4.0 && git push origin v0.4.0
+git tag v0.1.0 && git push origin v0.1.0
 ```
 
 `.github/workflows/release.yml`: verify version → backend + frontend tests → build → smoke-test → **publish** the GitHub Release (not a draft, so electron-updater sees it immediately). A manual run defaults to a dry run. For an unpublished test build, run `gh workflow run release.yml --ref main -f draft=true`. This stages installers directly in a draft, then smoke-tests those files without using Actions artifact storage. Wait for all jobs to pass before testing. A retry can replace assets only in a draft for the same commit.

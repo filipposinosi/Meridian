@@ -1,7 +1,7 @@
 name: Release
 
 # Cut a release by pushing a tag vX.Y.Z (must equal frontend/package.json version):
-#   git tag v0.4.0 && git push origin v0.4.0
+#   git tag v0.1.0 && git push origin v0.1.0
 # Dry-run pipeline (tests → build → smoke-test, no release):
 #   gh workflow run release.yml --ref <branch>
 # Pipeline: verify -> tests -> build -> smoke-test on every supported OS -> published release (tag push only).
