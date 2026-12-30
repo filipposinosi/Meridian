@@ -1,6 +1,16 @@
 # Meridian
 
-[![CI](https://github.com/filipposinosi/Meridian/actions/workflows/ci.yml/badge.svg)](https://github.com/filipposinosi/Meridian/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://github.com/filipposinosi/Meridian/actions/workflows/ci.yml"><img src="https://github.com/filipposinosi/Meridian/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="Backend: FastAPI">
+  <img src="https://img.shields.io/badge/Frontend-React%2018-61DAFB?logo=react&logoColor=white" alt="Frontend: React 18">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-D4B02E" alt="License: GPL-3.0-or-later"></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/hero.png" alt="Meridian viewer: a simulated resection through a tumor on a 3D brain, with axial, coronal and sagittal slices" width="100%">
+</p>
 
 Meridian is a modular desktop app designed to improve planning of glioma surgery. It features a modified NiiVue 3D viewer with cinematic rendering, a surgical resection simulator, an end-to-end tractography pipeline facilitating connectomics analysis of clinical cases, and more.
 
@@ -35,6 +45,10 @@ xattr -dr com.apple.quarantine /Applications/Meridian.app
 If macOS then asks whether Meridian may access your Documents folder, click **Allow**: the default library is `~/Documents/Meridian`. After installing an update from a new `.dmg`, you may need to allow the app again.
 
 If something fails, **Help → Open Logs Folder** shows what happened, and **Help → Copy Diagnostics** collects details for a bug report. For offline installs, uninstalling, and per-platform notes such as Docker memory and macOS folder access, see [docs/install.md](docs/install.md).
+
+## Documentation
+
+The [user guide](docs/user-guide.md) walks through every main feature with screenshots.
 
 ## Development
 
@@ -103,5 +117,9 @@ The external tools Meridian runs (MRtrix3, ANTs, FreeSurfer, QSIPrep, TractSeg, 
 - <sub>**nii2mesh** — Rorden et al. (2024), [niimath and fslmaths](https://pubmed.ncbi.nlm.nih.gov/39268148/), the [citation requested by the project](https://github.com/neurolabusc/nii2mesh#citation).</sub>
 - <sub>**Image processing and numerical computing** — [NiBabel release citations](https://github.com/nipy/nibabel#citing-nibabel), [SimpleITK](https://pubmed.ncbi.nlm.nih.gov/29181613/), [NumPy](https://pubmed.ncbi.nlm.nih.gov/32939066/), [SciPy](https://pubmed.ncbi.nlm.nih.gov/32015543/) and [Pillow](https://python-pillow.org/).</sub>
 - <sub>**Application and runtime** — Thanks to the developers of [Electron](https://www.electronjs.org/), [React](https://react.dev/), [FastAPI](https://fastapi.tiangolo.com/), [Uvicorn](https://www.uvicorn.org/), [uv](https://docs.astral.sh/uv/), [Docker](https://www.docker.com/), [TensorFlow](https://www.tensorflow.org/about/bib), [Keras](https://keras.io/getting_started/faq/) and [PyTorch](https://pytorch.org/). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled assets and licence credits.</sub>
+
+<sub><strong>People</strong></sub>
+
+- <sub>**Valeria Di Caro**, University of Verona. With thanks for her patience, software testing and support.</sub>
 
 </details>
