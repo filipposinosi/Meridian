@@ -141,6 +141,28 @@ export const formatNumber = (n: unknown, digits = 3): string => {
   return fmtNum(n, { maximumFractionDigits: digits });
 };
 
+/**
+ * Paints an n×n matrix in device pixels, so cells stay crisp at any DPR.
+ * Only large cells get a gap: on a dense matrix a gap rounds unevenly and
+ * draws a lattice of backdrop lines over the data.
+ */
+export const drawMatrixCells = (cvs: HTMLCanvasElement, n: number, size: number, color: (i: number, j: number) => string): void => {
+  const dpr = window.devicePixelRatio || 1;
+  const px = Math.round(size * dpr);
+  cvs.width = px;
+  cvs.height = px;
+  const ctx = cvs.getContext('2d');
+  if (!ctx) return;
+  const gap = n > 60 ? 0 : Math.round(dpr);
+  const edge = (k: number) => Math.round((k * px) / n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      ctx.fillStyle = color(i, j);
+      ctx.fillRect(edge(j), edge(i), edge(j + 1) - edge(j) - gap, edge(i + 1) - edge(i) - gap);
+    }
+  }
+};
+
 export const ConnectivityHeatmap: React.FC<{ matrix: number[][]; labels: string[]; maxSize?: number }> = ({ matrix, labels, maxSize = 320 }) => {
   const { t } = useTranslation();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -156,37 +178,12 @@ export const ConnectivityHeatmap: React.FC<{ matrix: number[][]; labels: string[
     if (!cvs) return;
     const n = matrix.length;
     if (n === 0) return;
-    // Render at full display resolution (DPR-aware) so boxes stay crisp — no
-    // upscaling of a tiny n×n bitmap (that was the blur). Cells get a small
-    // transparent gap so the paper backdrop shows between them.
-    const dpr = window.devicePixelRatio || 1;
-    const size = maxSize;
-    const cell = size / n;
-    const gap = n > 60 ? 0.5 : 1;
-    cvs.width = Math.round(size * dpr);
-    cvs.height = Math.round(size * dpr);
-    cvs.style.imageRendering = 'auto';
-    const ctx = cvs.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, size, size);
     const logMax = Math.log1p(max);
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
-        const v = matrix[i][j] || 0;
-        const t = logMax > 0 ? Math.log1p(v) / logMax : 0;
-        // Lattice ramp: paper (low) → ink (high)
-        const r = Math.round(250 - t * (250 - 21));
-        const g = Math.round(248 - t * (248 - 23));
-        const b = Math.round(243 - t * (243 - 28));
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
-        const x = Math.round(j * cell);
-        const y = Math.round(i * cell);
-        const w = Math.max(1, Math.round((j + 1) * cell - gap) - x);
-        const h = Math.max(1, Math.round((i + 1) * cell - gap) - y);
-        ctx.fillRect(x, y, w, h);
-      }
-    }
+    drawMatrixCells(cvs, n, maxSize, (i, j) => {
+      const t = logMax > 0 ? Math.log1p(matrix[i][j] || 0) / logMax : 0;
+      // Lattice ramp: paper (low) → ink (high)
+      return `rgb(${Math.round(250 - t * (250 - 21))},${Math.round(248 - t * (248 - 23))},${Math.round(243 - t * (243 - 28))})`;
+    });
   }, [matrix, max, maxSize]);
 
   const handleMove = (e: React.MouseEvent<HTMLCanvasElement>) => {

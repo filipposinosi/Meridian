@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@iconify/react/offline';
 import axios from 'axios';
-import { formatNumber } from './ConnectivityBox';
+import { drawMatrixCells, formatNumber } from './ConnectivityBox';
 import { formatNumber as fmt } from '../lib/format';
 import { API_BASE as API } from '../lib/apiBase';
 import { useTranslation } from '../locales/useTranslation';
@@ -88,28 +88,12 @@ const DeltaHeatmap: React.FC<{
     if (!cvs) return;
     const n = delta.length;
     if (n === 0) return;
-    const dpr = window.devicePixelRatio || 1;
-    const size = maxSize;
-    const cell = size / n;
-    const gap = n > 60 ? 0.5 : 1;
-    cvs.width = Math.round(size * dpr);
-    cvs.height = Math.round(size * dpr);
-    const ctx = cvs.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, size, size);
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
-        const t = maxLoss > 0 ? Math.min(1, (delta[i][j] ?? 0) / maxLoss) : 0;
-        const r = Math.round(250 - t * 65);
-        const g = Math.round(248 - t * 220);
-        const b = Math.round(243 - t * 215);
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
-        const x = Math.round(j * cell);
-        const y = Math.round(i * cell);
-        ctx.fillRect(x, y, Math.max(1, Math.round((j + 1) * cell - gap) - x), Math.max(1, Math.round((i + 1) * cell - gap) - y));
-      }
-    }
+    // Log scale, like ConnectivityHeatmap: a few strong edges would otherwise wash out the rest.
+    const logMax = Math.log1p(maxLoss);
+    drawMatrixCells(cvs, n, maxSize, (i, j) => {
+      const t = logMax > 0 ? Math.min(1, Math.log1p(Math.max(0, delta[i][j] ?? 0)) / logMax) : 0;
+      return `rgb(${Math.round(250 - t * 65)},${Math.round(248 - t * 220)},${Math.round(243 - t * 215)})`;
+    });
   }, [delta, maxLoss, maxSize]);
 
   const handleMove = (e: React.MouseEvent<HTMLCanvasElement>) => {

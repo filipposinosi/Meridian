@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios from 'axios';
-import ConnectivityBox, { ConnectivityHeatmap, formatNumber, MeasureInfoButton } from './ConnectivityBox';
+import ConnectivityBox, { ConnectivityHeatmap, drawMatrixCells, formatNumber, MeasureInfoButton } from './ConnectivityBox';
 
 const get = vi.spyOn(axios, 'get') as any;
 const post = vi.spyOn(axios, 'post') as any;
@@ -188,5 +188,16 @@ describe('MeasureInfoButton', () => {
     await userEvent.click(btn);
     expect(btn).toHaveAttribute('aria-expanded', 'true');
     expect(await screen.findByText(/Average probability that a node's neighbors/)).toBeInTheDocument();
+  });
+});
+
+describe('drawMatrixCells', () => {
+  it('leaves no backdrop lines on a dense matrix', () => {
+    const covered = new Set<number>();
+    const ctx: any = { fillRect: (x: number, y: number, w: number) => { if (y === 0) for (let k = x; k < x + w; k++) covered.add(k); } };
+    const cvs = document.createElement('canvas');
+    vi.spyOn(cvs, 'getContext').mockReturnValue(ctx);
+    drawMatrixCells(cvs, 156, 320, () => 'red');
+    expect(covered.size).toBe(cvs.width);
   });
 });
