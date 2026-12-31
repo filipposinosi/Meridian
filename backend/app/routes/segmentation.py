@@ -53,7 +53,7 @@ def segmentation_stats(subject_id: str, top: int = 15):
 
     lut = _load_freesurfer_lut()
     label_ids, voxel_counts = np.unique(data.astype(np.int32), return_counts=True)
-    structures = []
+    structures: list[dict[str, Any]] = []
     for label_id, voxel_count in zip(label_ids.tolist(), voxel_counts.tolist()):
         if label_id == 0:
             continue
